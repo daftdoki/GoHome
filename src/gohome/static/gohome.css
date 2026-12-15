@@ -12,19 +12,20 @@
   margin-bottom: var(--space-5);
 }
 
+.nav-row {
+  --pico-nav-element-spacing-vertical: var(--space-1);
+}
+
 .nav-row nav ul {
   flex-wrap: wrap;
   margin: 0;
-}
-
-.nav-row nav li {
-  padding-block: var(--space-1);
 }
 
 /* A list of links: name, description, then the slugs to type. */
 .links {
   margin: 0;
   padding: 0;
+  list-style: none;
 }
 
 .links .link {
@@ -34,7 +35,6 @@
   gap: 0 var(--space-3);
   padding-block: var(--space-2);
   border-bottom: var(--line-width) solid var(--color-hair);
-  list-style: none;
 }
 
 .links .link:last-child {
@@ -45,6 +45,7 @@
   color: var(--color-text-dim);
 }
 
+/* The slugs a person types: small, in the monospace face. */
 .aliases {
   font: var(--text-small);
   font-family: var(--font-mono);
@@ -65,11 +66,8 @@
 
 .back-to-top {
   margin: var(--space-3) 0 0;
-  font: var(--text-small);
 }
 
 .version-info {
   margin: var(--space-4) 0 0;
-  font: var(--text-small);
-  color: var(--color-text-dim);
 }

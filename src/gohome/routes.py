@@ -17,7 +17,6 @@ from flask import Flask, Response, redirect, render_template, request
 
 from gohome.models import AppConfig, Directory, LinkEntry
 from gohome.normalize import normalize_name
-from gohome.design import PALETTES
 
 _NOTFOUND_MAX_LENGTH = 100
 
@@ -122,8 +121,6 @@ def register_routes(app: Flask) -> None:
             notfound=normalize_name(request.args.get("notfound", ""))[
                 :_NOTFOUND_MAX_LENGTH
             ],
-            palettes=PALETTES,
-            default_palette=app_config.default_palette,
         )
 
     @app.route("/<path:path>")
@@ -159,7 +156,6 @@ def register_routes(app: Flask) -> None:
             return redirect(_append_query(item.url, request.query_string), code=302)
 
         # CategoryEntry — render the category page
-
         return render_template(
             "base.html",
             site_title=app_config.site_title,
@@ -167,6 +163,4 @@ def register_routes(app: Flask) -> None:
             page_description=item.description,
             items=item.entries,
             breadcrumbs=[("Home", "/"), (item.name, None)],
-            palettes=PALETTES,
-            default_palette=app_config.default_palette,
         )

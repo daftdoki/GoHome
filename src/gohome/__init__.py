@@ -16,6 +16,7 @@ from typing import Any
 from flask import Flask
 
 from gohome.config import load_app_config, load_directory
+from gohome.design import PALETTES
 from gohome.models import AppConfig, CategoryEntry, Directory
 from gohome.routes import register_routes
 
@@ -60,12 +61,17 @@ def create_app(config_dir: str = ".") -> Flask:
 
     register_routes(app)
 
-    # Inject the package version into every template context.
-    gohome_version: str = importlib.metadata.version("gohome")
+    # Inject the package version and the picker's palettes into every
+    # template context.
+    template_globals: dict[str, object] = {
+        "gohome_version": importlib.metadata.version("gohome"),
+        "palettes": PALETTES,
+        "default_palette": app_config.default_palette,
+    }
 
     @app.context_processor
-    def _inject_version() -> dict[str, str]:
-        """Make ``gohome_version`` available in all templates."""
-        return {"gohome_version": gohome_version}
+    def _inject_globals() -> dict[str, object]:
+        """Make the version and the palettes available in all templates."""
+        return template_globals
 
     return app

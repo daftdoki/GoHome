@@ -87,7 +87,7 @@
                 </summary>
                 <p class="aliases">{{ aliases(item) }}</p>
                 {{ link_list(item.entries) }}
-                <p class="back-to-top"><a href="#gohome-top" data-testid="back-to-top-{{ item.slug }}">&uarr; Top</a></p>
+                <p class="back-to-top"><small><a href="#gohome-top" data-testid="back-to-top-{{ item.slug }}">&uarr; Top</a></small></p>
             </details>
         </section>
         {% endfor %}
@@ -113,9 +113,9 @@
                 </div>
             </div>
         </div>
-        <p class="version-info">
+        <p class="version-info"><small>
             GoHome Version {{ gohome_version }} · <a href="https://github.com/daftdoki/GoHome" data-testid="github-link">github.com/daftdoki/GoHome</a>
-        </p>
+        </small></p>
     </footer>
 
     <script src="{{ url_for('static', filename='gohome.js') }}"></script>

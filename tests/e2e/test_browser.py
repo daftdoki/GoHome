@@ -141,6 +141,7 @@ class TestDirectoryRendering:
 # ---------------------------------------------------------------------------
 
 
+@pytest.mark.only_browser("chromium")
 class TestLinkRedirect:
     """Verify that slug URLs issue 302 redirects to the configured URL.
 

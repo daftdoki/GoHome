@@ -58,9 +58,12 @@ rendering that the Flask test client cannot verify.
 
 ```bash
 uv sync --extra e2e
-uv run playwright install webkit
+uv run playwright install chromium firefox webkit
 uv run pytest tests/e2e/ -v
 ```
+
+The E2E tests run in Chromium, Firefox and WebKit unless `--browser`
+names one.
 
 E2E tests are auto-marked with `e2e`. Run all tests except E2E:
 

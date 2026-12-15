@@ -1,0 +1,71 @@
+/* GoHome's own rules, on top of the design standard in static/design.
+   Every value comes from the standard's tokens. Loaded after
+   components.css and outside its layers, so these rules win. */
+
+/* The breadcrumbs and the category jump links share one row. */
+.nav-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-5);
+  margin-bottom: var(--space-5);
+
+  --pico-nav-element-spacing-vertical: var(--space-1);
+}
+
+.nav-row nav ul {
+  flex-wrap: wrap;
+  margin: 0;
+}
+
+/* A list of links: name, description, then the slugs to type. */
+.links {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.links .link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-3);
+  padding-block: var(--space-2);
+  border-bottom: var(--line-width) solid var(--color-hair);
+}
+
+.links .link:last-child {
+  border-bottom: 0;
+}
+
+.links .description {
+  color: var(--color-text-dim);
+}
+
+/* The slugs a person types: small, in the monospace face. */
+.aliases {
+  font: var(--text-small);
+  font-family: var(--font-mono);
+  color: var(--color-text-faint);
+}
+
+.links .aliases {
+  margin-left: auto;
+}
+
+/* A category's own page link, at the end of its title tab. */
+.category-link {
+  align-self: center;
+  font: var(--text-body);
+  padding-inline: var(--space-3);
+  text-decoration: none;
+}
+
+.back-to-top {
+  margin: var(--space-3) 0 0;
+}
+
+.version-info {
+  margin: var(--space-4) 0 0;
+}

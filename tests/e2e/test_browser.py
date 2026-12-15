@@ -1,128 +1,95 @@
 """End-to-end browser tests for GoHome.
 
 These tests exercise JavaScript behaviour and full browser rendering that
-the Flask test client cannot verify: theme and mode switching via
-JS-driven cookie writes and page reloads, cookie persistence across
-navigation, directory page DOM rendering, category navigation, and
+the Flask test client cannot verify: the design standard's palette and
+mode picker and its saved choice, directory page DOM rendering, category navigation, and
 link redirect behaviour verified via Playwright's API request context.
 """
 
 from __future__ import annotations
 
+import pytest
 from playwright.sync_api import APIRequestContext, Page, expect
 
 
 # ---------------------------------------------------------------------------
-# Theme switching (JS sets cookie + reloads)
+# Palette and mode picker (the design standard's picker.js, localStorage)
 # ---------------------------------------------------------------------------
 
 
-class TestThemeSwitching:
-    """Verify that the JS-driven theme selector works end-to-end."""
+class TestPicker:
+    """Verify the design standard's picker in the footer."""
 
-    def test_theme_select_changes_stylesheet(self, page: Page) -> None:
-        """Selecting a theme reloads the page with the new theme CSS."""
+    def test_first_visit_gets_the_configured_default_palette(self, page: Page) -> None:
+        """With nothing saved, the page uses the sample config's backdraft."""
         page.goto("/")
+        expect(page.locator("html")).to_have_attribute("data-palette", "backdraft")
+        expect(page.get_by_test_id("picker-palette-backdraft")).to_have_attribute(
+            "aria-pressed", "true"
+        )
+        expect(page.get_by_test_id("picker-mode-system")).to_have_attribute(
+            "aria-pressed", "true"
+        )
 
-        with page.expect_event("load"):
-            page.select_option("#theme-select", "retro-green")
-
-        href = page.locator("link[rel='stylesheet']").get_attribute("href")
-        assert href is not None
-        assert "retro-green" in href
-
-    def test_theme_cookie_set_on_change(self, page: Page) -> None:
-        """Selecting a theme sets the ``gohome_theme`` cookie."""
+    def test_palette_and_mode_survive_a_reload(self, page: Page) -> None:
+        """A picked palette and mode apply on the next load and on other pages."""
         page.goto("/")
+        page.get_by_test_id("picker-palette-acid").click()
+        page.get_by_test_id("picker-mode-light").click()
+        html = page.locator("html")
+        expect(html).to_have_attribute("data-palette", "acid")
+        expect(html).to_have_attribute("data-mode", "light")
 
-        with page.expect_event("load"):
-            page.select_option("#theme-select", "retro-amber")
-
-        cookies = page.context.cookies()
-        theme_cookie = next((c for c in cookies if c["name"] == "gohome_theme"), None)
-        assert theme_cookie is not None
-        assert theme_cookie["value"] == "retro-amber"
-
-
-# ---------------------------------------------------------------------------
-# Mode switching (JS sets/deletes cookie + reloads)
-# ---------------------------------------------------------------------------
-
-
-class TestModeSwitching:
-    """Verify that the JS-driven mode selector works end-to-end."""
-
-    def test_mode_select_dark(self, page: Page) -> None:
-        """Selecting 'Dark' adds the ``dark`` class to ``<body>``."""
-        page.goto("/")
-
-        with page.expect_event("load"):
-            page.select_option("#mode-select", "dark")
-
-        expect(page.locator("body")).to_have_class("dark")
-
-    def test_mode_select_light(self, page: Page) -> None:
-        """Selecting 'Light' adds the ``light`` class to ``<body>``."""
-        page.goto("/")
-
-        with page.expect_event("load"):
-            page.select_option("#mode-select", "light")
-
-        expect(page.locator("body")).to_have_class("light")
-
-    def test_mode_auto_clears_cookie(self, page: Page) -> None:
-        """Selecting 'Auto' after 'Dark' removes the body class and cookie."""
-        page.goto("/")
-
-        # First set dark mode
-        with page.expect_event("load"):
-            page.select_option("#mode-select", "dark")
-
-        # Then switch to Auto
-        with page.expect_event("load"):
-            page.select_option("#mode-select", "")
-
-        body_class = page.locator("body").get_attribute("class") or ""
-        assert "dark" not in body_class
-        assert "light" not in body_class
-
-        cookies = page.context.cookies()
-        mode_cookie = next((c for c in cookies if c["name"] == "gohome_mode"), None)
-        assert mode_cookie is None
-
-
-# ---------------------------------------------------------------------------
-# Cookie persistence across navigation
-# ---------------------------------------------------------------------------
-
-
-class TestCookiePersistence:
-    """Verify that theme and mode preferences survive page navigation."""
-
-    def test_theme_persists_across_navigation(self, page: Page) -> None:
-        """Theme selection persists when navigating to a category page."""
-        page.goto("/")
-
-        with page.expect_event("load"):
-            page.select_option("#theme-select", "retro-amber")
-
-        # Navigate to category page
-        page.goto("/streaming")
-
-        href = page.locator("link[rel='stylesheet']").get_attribute("href")
-        assert href is not None
-        assert "retro-amber" in href
-
-    def test_mode_persists_across_navigation(self, page: Page) -> None:
-        """Mode selection persists when navigating to a category page."""
-        page.goto("/")
-
-        with page.expect_event("load"):
-            page.select_option("#mode-select", "dark")
+        page.reload()
+        expect(html).to_have_attribute("data-palette", "acid")
+        expect(html).to_have_attribute("data-mode", "light")
+        expect(page.get_by_test_id("picker-mode-light")).to_have_attribute(
+            "aria-pressed", "true"
+        )
 
         page.goto("/streaming")
+        expect(html).to_have_attribute("data-palette", "acid")
+        expect(html).to_have_attribute("data-mode", "light")
 
-        expect(page.locator("body")).to_have_class("dark")
+
+# ---------------------------------------------------------------------------
+# Layout at a phone width and a desktop width
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("width", [390, 1280])
+@pytest.mark.parametrize("path", ["/", "/streaming"])
+def test_the_page_runs_past_neither_edge(page: Page, path: str, width: int) -> None:
+    """The root and a category page fit the viewport at 390 and 1280 px."""
+    page.set_viewport_size({"width": width, "height": 900})
+    page.goto(path)
+    page.wait_for_function("document.fonts.status === 'loaded'")
+    overflow = page.evaluate(
+        "document.documentElement.scrollWidth - document.documentElement.clientWidth"
+    )
+    assert overflow == 0
+    off_edge = page.evaluate(
+        """() => [...document.querySelectorAll('body *')]
+            .filter(e => e.getClientRects().length)
+            .filter(e => {
+                const r = e.getBoundingClientRect();
+                return r.left < -0.5 || r.right > innerWidth + 0.5;
+            })
+            .map(e => e.tagName + (e.className ? '.' + e.className : ''))"""
+    )
+    assert off_edge == []
+
+
+@pytest.mark.parametrize("path", ["/", "/streaming", "/?notfound=x"])
+def test_every_link_summary_and_button_has_a_testid(page: Page, path: str) -> None:
+    """The design standard asks for a data-testid on every interactive element."""
+    page.goto(path)
+    missing = page.evaluate(
+        """() => [...document.querySelectorAll('a, summary, button')]
+            .filter(e => !e.dataset.testid)
+            .map(e => e.outerHTML.slice(0, 80))"""
+    )
+    assert missing == []
 
 
 # ---------------------------------------------------------------------------
@@ -174,6 +141,7 @@ class TestDirectoryRendering:
 # ---------------------------------------------------------------------------
 
 
+@pytest.mark.only_browser("chromium")
 class TestLinkRedirect:
     """Verify that slug URLs issue 302 redirects to the configured URL.
 

@@ -396,11 +396,16 @@ directory page without a notice.
 Use a category's slug to see only that section — `go/streaming` shows
 just the Streaming links, `go/dev-tools` shows Dev Tools.
 
-### Themes and Modes
+### Palettes and Modes
 
-Use the footer controls to switch themes (dropdown) and set
-light/dark/auto mode. Preferences are stored in cookies. Auto follows
-the browser's `prefers-color-scheme` setting and is the default.
+GoHome's look comes from the design standard, copied into
+`src/gohome/static/design/`. It has four palettes: classy, backdraft,
+synthwave and acid. The picker in the footer switches the palette and
+sets the mode to System, Dark or Light. The browser keeps the choice in
+`localStorage`, so it lasts across visits on that browser. System
+follows the browser's `prefers-color-scheme` setting and is the
+default. Until a visitor picks, the page uses `default_palette` from
+`config.yml`.
 
 ## Configuration Reference
 
@@ -414,9 +419,7 @@ this is mapped to `./config` on your host:
 config/
 ├── config.yml           # Optional application settings
 ├── directory.yml        # Required link directory
-├── tailscale.env        # Tailscale auth key (Tailscale setup only)
-└── themes/              # Optional custom theme CSS files
-    └── nord.css
+└── tailscale.env        # Tailscale auth key (Tailscale setup only)
 ```
 
 ### directory.yml
@@ -520,7 +523,7 @@ site_title: "GoHome"       # Browser tab and header title
 host: "0.0.0.0"            # Bind address
 port: 8080                  # Bind port
 log_level: "info"           # debug, info, warning, error
-default_theme: "default"    # Theme for first-time visitors
+default_palette: "classy"   # classy, backdraft, synthwave or acid
 ```
 
 At `info`, GoHome logs one line per request with the method, path,
@@ -538,18 +541,6 @@ curl -fLo config/config.yml \
 Every setting can also be overridden with an environment variable —
 see [Environment Variables](#environment-variables).
 
-### Custom Themes
-
-Place `.css` files in the `themes/` subdirectory of your config
-directory. Each file becomes a selectable theme named after the file
-(e.g., `themes/nord.css` creates theme "nord"). Themes must be fully
-self-contained — they do not inherit from the default theme.
-
-Use CSS custom properties for colors. Support light and dark modes via
-`.light` and `.dark` body classes plus a `prefers-color-scheme` media
-query fallback. See `src/gohome/static/default.css` for the full
-reference.
-
 ### Environment Variables
 
 Environment variables override `config.yml` values (priority:
@@ -561,7 +552,7 @@ env vars > config.yml > built-in defaults):
 | `GOHOME_HOST` | `host` | `0.0.0.0` |
 | `GOHOME_PORT` | `port` | `8080` |
 | `GOHOME_LOG_LEVEL` | `log_level` | `info` |
-| `GOHOME_DEFAULT_THEME` | `default_theme` | `default` |
+| `GOHOME_DEFAULT_PALETTE` | `default_palette` | `classy` |
 
 ## Troubleshooting
 
@@ -750,23 +741,22 @@ src/gohome/
 ├── models.py        # Frozen dataclasses
 ├── normalize.py     # Name-to-slug normalization
 ├── routes.py        # Flask route handlers
-├── themes.py        # Theme discovery
+├── design.py        # The design standard's palette names
 ├── templates/
 │   └── base.html    # Single Jinja2 template
 └── static/
-    ├── default.css      # Bundled default theme
-    ├── retro-green.css  # Bundled retro green phosphor theme
-    ├── retro-amber.css  # Bundled retro amber phosphor theme
-    ├── retro-ansi.css   # Bundled retro ANSI/arcade theme
+    ├── design/          # The design standard, copied by
+    │                    #   scripts/update_design_standard.py
+    ├── gohome.css       # GoHome's own rules, from the standard's tokens
     ├── favicon.ico      # Favicon
-    └── gohome.js        # Client-side theme/mode JS
+    └── gohome.js        # Keeps a category's link from collapsing it
 ```
 
 ## Screenshots
 
-| Theme | Light | Dark |
+| Palette | Light | Dark |
 | --- | --- | --- |
-| Default | ![Default light](docs/screenshots/default-light.png) | ![Default dark](docs/screenshots/default-dark.png) |
-| Retro Green | ![Retro green light](docs/screenshots/retro-green-light.png) | ![Retro green dark](docs/screenshots/retro-green-dark.png) |
-| Retro Amber | ![Retro amber light](docs/screenshots/retro-amber-light.png) | ![Retro amber dark](docs/screenshots/retro-amber-dark.png) |
-| Retro ANSI | ![Retro ANSI light](docs/screenshots/retro-ansi-light.png) | ![Retro ANSI dark](docs/screenshots/retro-ansi-dark.png) |
+| Classy | ![Classy light](docs/screenshots/classy-light.png) | ![Classy dark](docs/screenshots/classy-dark.png) |
+| Backdraft | ![Backdraft light](docs/screenshots/backdraft-light.png) | ![Backdraft dark](docs/screenshots/backdraft-dark.png) |
+| Synthwave | ![Synthwave light](docs/screenshots/synthwave-light.png) | ![Synthwave dark](docs/screenshots/synthwave-dark.png) |
+| Acid | ![Acid light](docs/screenshots/acid-light.png) | ![Acid dark](docs/screenshots/acid-dark.png) |

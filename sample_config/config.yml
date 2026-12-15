@@ -12,5 +12,6 @@ site_title: "GoHome"
 # Log level for terminal output (debug, info, warning, error)
 # log_level: "info"
 
-# The default theme for users who haven't set a preference
-# default_theme: "default"
+# The design standard's palette for users who haven't picked one:
+# classy, backdraft, synthwave or acid (default: classy)
+default_palette: "backdraft"

@@ -1,0 +1,319 @@
+/* design-standards 0.2.0 */
+
+/* The design standard. Layer 1 of 3: the tokens.
+   A palette is chosen by data-palette="classy|backdraft|synthwave|acid" on <html>, its version by data-mode="dark|light". */
+@layer tokens, base, components;
+
+@font-face {
+  font-family: "Chakra Petch";
+  font-weight: 500;
+  font-display: swap;
+  src: url("../fonts/chakra-petch-latin-500-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Chakra Petch";
+  font-weight: 600;
+  font-display: swap;
+  src: url("../fonts/chakra-petch-latin-600-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/ibm-plex-sans-latin-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-weight: 500;
+  font-display: swap;
+  src: url("../fonts/ibm-plex-sans-latin-500-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "IBM Plex Sans";
+  font-weight: 600;
+  font-display: swap;
+  src: url("../fonts/ibm-plex-sans-latin-600-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/ibm-plex-mono-latin-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-weight: 500;
+  font-display: swap;
+  src: url("../fonts/ibm-plex-mono-latin-500-normal.woff2") format("woff2");
+}
+
+@layer tokens {
+  :root {
+    --font-display: "Chakra Petch", "IBM Plex Sans", system-ui, sans-serif;
+    --font-body: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
+    --font-mono: "IBM Plex Mono", ui-monospace, menlo, monospace;
+    --text-label: 500 11px/1.3 var(--font-display); /* spaced caps: labels, table heads, legends */
+    --text-control: 600 12px/1 var(--font-display); /* buttons, tabs, segments */
+    --text-small: 400 13px/1.5 var(--font-body);
+    --text-body: 400 15px/1.55 var(--font-body);
+    --text-h3: 600 17px/1.2 var(--font-display);
+    --text-h2: 600 22px/1.15 var(--font-display);
+    --text-h1: 600 clamp(20px, 3vw, 26px)/1.1 var(--font-display);
+    --track-label: 0.18em;
+    --track-control: 0.09em;
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 24px;
+    --space-6: 32px;
+    --space-7: 48px;
+    --line-width: 1px;
+    --line-heavy: 2px;
+    --radius: 0;
+    --cut: 20px;
+    --control-height: 36px;
+  }
+
+  /* A palette is a whole set of colours, with a dark and a light version: data-palette picks it, data-mode picks the version.
+     Every palette sets every --color-* token below, plus --fill-edge and --fill-tab (a colour or a gradient).
+     scripts/build.ts draws Pico's icons in each version's colours into css/icons.css. Plain :root is classy dark, the fallback.
+     --color-control-line outlines fields, buttons and segments and meets 3:1; --color-line is for decorative rules only. */
+
+  /* classy dark: from hifi's dark chrome, steel accent */
+  :root,
+  :root[data-palette="classy"][data-mode="dark"] {
+    color-scheme: dark;
+
+    --color-bg: #151314;
+    --color-surface: #231f20;
+    --color-surface-sunk: #1b1819;
+    --color-text: #f6f4f1;
+    --color-text-dim: #b8b3af;
+    --color-text-faint: #8f8a87;
+    --color-edge: #f4f2ee;
+    --color-line: rgb(244 242 238 / 34%);
+    --color-control-line: #706d6c;
+    --color-hair: rgb(244 242 238 / 15%);
+    --color-grid: rgb(244 242 238 / 4%);
+    --color-on-tab: #151314;
+    --color-accent: #7fa7d4;
+    --color-on-accent: #151314;
+    --color-info: var(--color-accent);
+    --color-danger: #ff7a70;
+    --color-success: #5fd39a;
+    --color-warning: #fdb813;
+    --fill-edge: var(--color-edge);
+    --fill-tab: #f4f2ee;
+  }
+
+  /* classy light: from hifi's light chrome, steel accent */
+  :root[data-palette="classy"][data-mode="light"] {
+    color-scheme: light;
+
+    --color-bg: #f3f1ed;
+    --color-surface: #fff;
+    --color-surface-sunk: #ece9e4;
+    --color-text: #1d1a1b;
+    --color-text-dim: #55504e;
+    --color-text-faint: #6b6663;
+    --color-edge: #231f20;
+    --color-line: rgb(35 31 32 / 40%);
+    --color-control-line: #858280;
+    --color-hair: rgb(35 31 32 / 16%);
+    --color-grid: rgb(35 31 32 / 5%);
+    --color-on-tab: #fff;
+    --color-accent: #376aa0;
+    --color-on-accent: #fff;
+    --color-info: var(--color-accent);
+    --color-danger: #b42318;
+    --color-success: #187545;
+    --color-warning: #8a5a00;
+    --fill-edge: var(--color-edge);
+    --fill-tab: #231f20;
+  }
+
+  /* backdraft dark: hifi's Backdraft tour look; ember brown-black, amber to red, blue as the one cool accent */
+  :root[data-palette="backdraft"][data-mode="dark"] {
+    color-scheme: dark;
+
+    --color-bg: #0f0607;
+    --color-surface: #1b0c0a;
+    --color-surface-sunk: #140807;
+    --color-text: #fbeedd;
+    --color-text-dim: #c2a78e;
+    --color-text-faint: #9a8170;
+    --color-edge: #ff9a2e;
+    --color-line: rgb(255 154 46 / 40%);
+    --color-control-line: #91551c;
+    --color-hair: rgb(255 154 46 / 18%);
+    --color-grid: rgb(255 154 46 / 6%);
+    --color-on-tab: #170603;
+    --color-accent: #ff9a2e;
+    --color-on-accent: #170603;
+    --color-info: #8fb0ff;
+    --color-danger: #ff5d6c;
+    --color-success: #5fd39a;
+    --color-warning: #ffd23c;
+    --fill-edge: linear-gradient(
+      135deg,
+      #ffb347,
+      #ff9a2e 30%,
+      #ff4d5e 91%,
+      #6f9bff
+    );
+    --fill-tab: linear-gradient(90deg, #ffd08a, #ff9a2e);
+  }
+
+  /* backdraft light: derived from the dark version (hifi has no light Backdraft); warm paper, burnt orange to crimson */
+  :root[data-palette="backdraft"][data-mode="light"] {
+    color-scheme: light;
+
+    --color-bg: #fbf4ec;
+    --color-surface: #fffaf5;
+    --color-surface-sunk: #f5e9dc;
+    --color-text: #2a120c;
+    --color-text-dim: #6e4c3c;
+    --color-text-faint: #7d5a49;
+    --color-edge: #c2410c;
+    --color-line: rgb(194 65 12 / 50%);
+    --color-control-line: #cd663a;
+    --color-hair: rgb(194 65 12 / 20%);
+    --color-grid: rgb(194 65 12 / 7%);
+    --color-on-tab: #fff;
+    --color-accent: #b5400b;
+    --color-on-accent: #fff;
+    --color-info: #2f5fc4;
+    --color-danger: #b3122b;
+    --color-success: #1a7044;
+    --color-warning: #8a5a00;
+    --fill-edge: linear-gradient(
+      135deg,
+      #d9540f,
+      #c2410c 30%,
+      #b3122b 91%,
+      #2f5fc4
+    );
+    --fill-tab: linear-gradient(90deg, #c2410c, #a3300a);
+  }
+
+  /* synthwave dark: hifi's Synthwave tour look; a sunset behind the grid, cyan to pink to orange frames, sunset-orange fills */
+  :root[data-palette="synthwave"][data-mode="dark"] {
+    color-scheme: dark;
+
+    --color-bg: #0e0222;
+    --color-surface: #18052c;
+    --color-surface-sunk: #120326;
+    --color-text: #fbeeff;
+    --color-text-dim: #c4a8d6;
+    --color-text-faint: #9a7eb0;
+    --color-edge: #ff6ad5;
+    --color-line: rgb(255 106 213 / 42%);
+    --color-control-line: #9b3f8c;
+    --color-hair: rgb(255 106 213 / 20%);
+    --color-grid: rgb(255 106 213 / 8%);
+    --color-on-tab: #1a0420;
+    --color-accent: #ff9a2e;
+    --color-on-accent: #1a0420;
+    --color-info: #7fe9ff;
+    --color-danger: #ff5c7a;
+    --color-success: #5fe3a1;
+    --color-warning: #ffd35c;
+    --fill-edge: linear-gradient(180deg, #7fe9ff, #ff6ad5 55%, #ff9a2e);
+    --fill-tab: linear-gradient(90deg, #7fe9ff, #ff6ad5);
+  }
+
+  /* synthwave light: derived from the dark version; lavender paper, teal to magenta to burnt orange */
+  :root[data-palette="synthwave"][data-mode="light"] {
+    color-scheme: light;
+
+    --color-bg: #f7f1fb;
+    --color-surface: #fffbff;
+    --color-surface-sunk: #efe5f6;
+    --color-text: #24082f;
+    --color-text-dim: #5e4470;
+    --color-text-faint: #705a80;
+    --color-edge: #b0278f;
+    --color-line: rgb(176 39 143 / 50%);
+    --color-control-line: #c25cac;
+    --color-hair: rgb(176 39 143 / 20%);
+    --color-grid: rgb(176 39 143 / 7%);
+    --color-on-tab: #fff;
+    --color-accent: #b34700;
+    --color-on-accent: #fff;
+    --color-info: #0e6f8a;
+    --color-danger: #b3122b;
+    --color-success: #1a7044;
+    --color-warning: #8a5a00;
+    --fill-edge: linear-gradient(180deg, #0e6f8a, #b0278f 55%, #b34700);
+    --fill-tab: linear-gradient(90deg, #0e6f8a, #b0278f);
+  }
+
+  /* acid dark: hifi's Acid tour look; lime structure on green-black, magenta corners and tabs, a solid lime block for what is selected */
+  :root[data-palette="acid"][data-mode="dark"] {
+    color-scheme: dark;
+
+    --color-bg: #040a05;
+    --color-surface: #08120a;
+    --color-surface-sunk: #050c06;
+    --color-text: #eef7e1;
+    --color-text-dim: #a6b894;
+    --color-text-faint: #83957a;
+    --color-edge: #b6f23c;
+    --color-line: rgb(182 242 60 / 36%);
+    --color-control-line: #4f6d1d;
+    --color-hair: rgb(182 242 60 / 16%);
+    --color-grid: rgb(182 242 60 / 6%);
+    --color-on-tab: #160310;
+    --color-accent: #b6f23c;
+    --color-on-accent: #071003;
+    --color-info: #ff8fe0;
+    --color-danger: #ff5d5d;
+    --color-success: #3dffc4;
+    --color-warning: #ffd23c;
+    --fill-edge: linear-gradient(
+      135deg,
+      #ff6ad5 0 9%,
+      #b6f23c 9% 91%,
+      #ff6ad5 91%
+    );
+    --fill-tab: #ff6ad5;
+  }
+
+  /* acid light: derived from the dark version; pale green paper, deep lime structure, magenta tabs and corners */
+  :root[data-palette="acid"][data-mode="light"] {
+    color-scheme: light;
+
+    --color-bg: #f4f8ec;
+    --color-surface: #fcfef8;
+    --color-surface-sunk: #eaf1dc;
+    --color-text: #10200a;
+    --color-text-dim: #44563a;
+    --color-text-faint: #56674b;
+    --color-edge: #3f6a00;
+    --color-line: rgb(63 106 0 / 50%);
+    --color-control-line: #6f903e;
+    --color-hair: rgb(63 106 0 / 20%);
+    --color-grid: rgb(63 106 0 / 7%);
+    --color-on-tab: #fff;
+    --color-accent: #3f6a00;
+    --color-on-accent: #fff;
+    --color-info: #9c1f7f;
+    --color-danger: #b3122b;
+    --color-success: #0f6e55;
+    --color-warning: #8a5a00;
+    --fill-edge: linear-gradient(
+      135deg,
+      #b0278f 0 9%,
+      #3f6a00 9% 91%,
+      #b0278f 91%
+    );
+    --fill-tab: #b0278f;
+  }
+}

@@ -53,14 +53,17 @@ uv run pytest tests/test_integration.py -v
 ### E2E Browser Tests
 
 E2E tests in `tests/e2e/` use pytest-playwright to exercise JavaScript
-behaviour (theme/mode switching, cookie persistence) and full browser
+behaviour (the design standard's palette and mode picker) and full browser
 rendering that the Flask test client cannot verify.
 
 ```bash
 uv sync --extra e2e
-uv run playwright install webkit
+uv run playwright install chromium firefox webkit
 uv run pytest tests/e2e/ -v
 ```
+
+The E2E tests run in Chromium, Firefox and WebKit unless `--browser`
+names one.
 
 E2E tests are auto-marked with `e2e`. Run all tests except E2E:
 
@@ -101,14 +104,16 @@ uv run python scripts/generate_screenshots.py
   - `models.py` — Frozen dataclasses (`LinkEntry`, `CategoryEntry`, etc.)
   - `normalize.py` — Name-to-slug normalization
   - `routes.py` — Flask route handlers
-  - `themes.py` — Theme discovery
+  - `design.py` — The design standard's palette names, from
+    `static/design/palettes.json`
   - `templates/base.html` — Single Jinja2 template
-  - `static/` — Bundled CSS (`default.css`, `retro-green.css`,
-    `retro-amber.css`, `retro-ansi.css`), JS, favicon
+  - `static/design/` — The design standard's files, copied at a tag;
+    never edit them here
+  - `static/` — `gohome.css` (GoHome's own rules), `gohome.js`, favicon
 - `tests/` — Test suite (pytest)
   - `e2e/` — E2E browser tests (pytest-playwright)
 - `docs/` — Documentation and requirements
-- `docs/screenshots/` — Auto-generated theme screenshots (committed)
+- `docs/screenshots/` — Auto-generated palette screenshots (committed)
 - `scripts/` — Developer utility scripts
 - `.githooks/` — Shared git hooks (activate with
   `git config core.hooksPath .githooks`)
@@ -126,13 +131,13 @@ uv run python scripts/generate_screenshots.py
   map, pointing to the same item as the primary name.
 - **Validation**: Config errors call `sys.exit(1)` — test with
   `pytest.raises(SystemExit)`
-- **Themes**: Bundled themes (`BUNDLED_THEMES` in `themes.py`) are served
-  via Flask static as `<name>.css`; custom themes are served via
-  `/themes/<name>.css` reading from the config dir. The template uses
-  `bundled_themes` (a `frozenset`) to decide which URL to generate.
-  Custom themes cannot shadow bundled theme names.
-- **Adding a bundled theme**: copy the CSS to `src/gohome/static/` and
-  add the name to `BUNDLED_THEMES` in `themes.py`
+- **Design standard**: `static/design/` is a copy of `design-standards` at
+  a tag. Update it with `uv run python scripts/update_design_standard.py
+  vX.Y.Z`, then follow the Migrating steps in the standard's
+  `CHANGELOG.md` and its `RULES.md`. The server writes `default_palette`
+  on `<html>`; `picker-head.js` and `picker.js` do the rest in the
+  browser. A new palette comes from a new version of the standard, not
+  from gohome.
 - **Link URLs**: `_process_entry` requires link `url` values to be
   `http`/`https` with a host (scheme compared case-insensitively);
   anything else exits at startup.
@@ -148,9 +153,10 @@ uv run python scripts/generate_screenshots.py
   warning.
 - **Unknown paths**: A single-segment path that matches nothing redirects
   (302) to `/?notfound=<urlencoded path>`; the root page shows a
-  `p.notfound[role=status]` notice. The root route shows the value
-  passed through `normalize_name` and capped at 100 characters, so a
-  crafted link can't put prose on the page. An empty slug shows no
+  `div.msg.notfound[role=status]` notice, the standard's warning message.
+  The root route shows the value passed through `normalize_name` and
+  capped at 100 characters, so a crafted link can't put prose on the
+  page. An empty slug shows no
   notice. Multi-segment paths redirect to plain `/`. This
   replaces flash messages because the server has no session or secret key.
 - **Anchors**: The body anchor is `id="gohome-top"` so it cannot collide
@@ -161,7 +167,8 @@ uv run python scripts/generate_screenshots.py
 - **Request log**: waitress writes no access log, so an `after_request`
   hook in `routes.py` logs one INFO line per request (method, path,
   status, and redirect target).
-- **Cookies**: Server reads but never sets cookies; JS handles writes
+- **Preferences**: The server reads no cookies. The picker keeps the
+  visitor's palette and mode in `localStorage`.
 
 ## Coding Conventions
 
@@ -202,22 +209,23 @@ uv run python scripts/generate_screenshots.py
 - **Config errors**: Use `pytest.raises(SystemExit)` when testing startup
   validation failures.
 - **Frontend JS**: Tested via E2E browser tests in `tests/e2e/` using
-  pytest-playwright. Theme switching, mode switching, and cookie
-  persistence are verified with a real browser. Server-side integration
-  tests additionally verify the server-side contract (correct HTML
-  attributes and classes rendered based on cookie values).
+  pytest-playwright in Chromium, Firefox and WebKit. The picker, the
+  default palette and the layout at 390 and 1280 px are verified with a
+  real browser. Server-side tests verify the HTML contract: the
+  `data-palette` on `<html>` and the picker's buttons.
 - **Integration tests**: Must cover (1) root directory page, (2) link
   redirect, (3) category listing. Live in `tests/test_integration.py`.
 
 ### HTML / CSS / JavaScript
 
-- No external JS or CSS libraries or frameworks.
-- All CSS is hand-written or provided via themes.
-- JS is limited to theme toggling, mode switching, cookie management,
-  and category collapse interactivity.
+- The only CSS and JS from outside is the design standard in
+  `static/design/`. Everything else is hand-written.
+- `gohome.css` holds only rules GoHome needs, built from the standard's
+  tokens. Something the standard lacks goes into design-standards in a
+  new version, not into `gohome.css` for good.
+- JS is limited to the standard's picker and `gohome.js`, which keeps a
+  category's link from toggling its `<details>`.
 - A single Jinja2 base template (`templates/base.html`) renders all pages.
-- Themes are self-contained single CSS files — custom themes do not inherit
-  from the default theme.
 
 ### Markdown
 

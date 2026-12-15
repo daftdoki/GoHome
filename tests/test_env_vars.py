@@ -53,14 +53,14 @@ class TestEnvVarOverrides:
                 "debug",
             ),
             (
-                'default_theme: "retro-green"\n',
-                "GOHOME_DEFAULT_THEME",
-                "retro-amber",
-                "default_theme",
-                "retro-amber",
+                'default_palette: "acid"\n',
+                "GOHOME_DEFAULT_PALETTE",
+                "synthwave",
+                "default_palette",
+                "synthwave",
             ),
         ],
-        ids=["host", "port", "site_title", "log_level", "default_theme"],
+        ids=["host", "port", "site_title", "log_level", "default_palette"],
     )
     def test_env_var_overrides_config(
         self,
@@ -89,7 +89,7 @@ class TestEnvVarOverrides:
             "GOHOME_PORT",
             "GOHOME_SITE_TITLE",
             "GOHOME_LOG_LEVEL",
-            "GOHOME_DEFAULT_THEME",
+            "GOHOME_DEFAULT_PALETTE",
         ):
             monkeypatch.delenv(var, raising=False)
         _write_yaml(tmp_path, "config.yml", 'host: "10.0.0.1"\nport: 5000\n')
@@ -109,7 +109,7 @@ class TestEnvVarOverrides:
             "GOHOME_PORT",
             "GOHOME_SITE_TITLE",
             "GOHOME_LOG_LEVEL",
-            "GOHOME_DEFAULT_THEME",
+            "GOHOME_DEFAULT_PALETTE",
         ):
             monkeypatch.delenv(var, raising=False)
         _write_yaml(tmp_path, "directory.yml", _MINIMAL_DIR)
@@ -120,7 +120,7 @@ class TestEnvVarOverrides:
         assert cfg.port == 8080
         assert cfg.site_title == "GoHome"
         assert cfg.log_level == "info"
-        assert cfg.default_theme == "default"
+        assert cfg.default_palette == "classy"
 
     def test_env_vars_work_without_config_file(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
@@ -131,7 +131,7 @@ class TestEnvVarOverrides:
         monkeypatch.setenv("GOHOME_HOST", "10.0.0.5")
         monkeypatch.setenv("GOHOME_PORT", "9999")
         monkeypatch.setenv("GOHOME_LOG_LEVEL", "error")
-        monkeypatch.setenv("GOHOME_DEFAULT_THEME", "retro-ansi")
+        monkeypatch.setenv("GOHOME_DEFAULT_PALETTE", "backdraft")
         app = create_app(str(tmp_path))
 
         cfg = app.config["GOHOME_APP_CONFIG"]
@@ -139,7 +139,7 @@ class TestEnvVarOverrides:
         assert cfg.host == "10.0.0.5"
         assert cfg.port == 9999
         assert cfg.log_level == "error"
-        assert cfg.default_theme == "retro-ansi"
+        assert cfg.default_palette == "backdraft"
 
     def test_invalid_port_env_var_exits(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch

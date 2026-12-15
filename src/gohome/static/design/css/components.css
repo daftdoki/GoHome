@@ -1,0 +1,352 @@
+/* design-standards 0.2.0 */
+
+/* The design standard. Layer 3 of 3: class-based components, added as apps need them.
+   From hifi's chrome B: a 2 px line on a chamfered outline, a title tab with an inline hint, segmented controls. */
+@layer components {
+  .masthead {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding-block: var(--space-6) var(--space-5);
+  }
+
+  .masthead h1 {
+    margin: 0;
+  }
+
+  .masthead .rule {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--color-line), transparent);
+  }
+
+  .masthead .id {
+    font: var(--text-label);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--color-text-faint);
+  }
+
+  .grid {
+    display: grid;
+    gap: var(--space-5);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+    align-items: start;
+    padding-bottom: var(--space-7);
+  }
+
+  .stack {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .grid > *,
+  .stack > * {
+    min-width: 0;
+  }
+
+  /* frame: a chamfered 2 px outline; the panel fill sits inside it */
+  .frame {
+    position: relative;
+    isolation: isolate;
+    padding: 0 var(--space-4) var(--space-4);
+    border: var(--line-heavy) solid transparent;
+  }
+
+  .frame::before,
+  .frame::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    pointer-events: none;
+  }
+
+  .frame::before {
+    inset: calc(-1 * var(--line-heavy));
+    background: var(--fill-edge);
+    clip-path: polygon(
+      0 0,
+      calc(100% - var(--cut)) 0,
+      100% var(--cut),
+      100% 100%,
+      var(--cut) 100%,
+      0 calc(100% - var(--cut))
+    );
+  }
+
+  .frame::after {
+    inset: 0;
+
+    --c2: calc(var(--cut) - 1px);
+
+    background: var(--color-surface);
+    clip-path: polygon(
+      0 0,
+      calc(100% - var(--c2)) 0,
+      100% var(--c2),
+      100% 100%,
+      var(--c2) 100%,
+      0 calc(100% - var(--c2))
+    );
+  }
+
+  .frame > :last-child {
+    margin-bottom: 0;
+  }
+
+  /* the title bar: a filled, slanted tab, then a short caps hint, then a tick strip */
+  .hd {
+    display: flex;
+    align-items: stretch;
+    min-height: 32px;
+    margin: 0 calc(-1 * var(--space-4)) var(--space-4);
+    border-bottom: var(--line-heavy) solid var(--color-line);
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--color-edge) 12%, transparent),
+      transparent 75%
+    );
+  }
+
+  .hd h2,
+  .hd .t {
+    display: flex;
+    align-items: center;
+    flex: none;
+    margin: 0;
+    padding: 0 30px 0 14px;
+    font: 600 12.5px var(--font-display);
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+    color: var(--color-on-tab);
+    background: var(--fill-tab);
+    clip-path: polygon(0 0, 100% 0, calc(100% - 16px) 100%, 0 100%);
+  }
+
+  .hd .i {
+    flex: 1;
+    min-width: 0;
+    align-self: center;
+    padding: 5px 12px 5px 6px;
+    font: 500 12px/1.3 var(--font-display);
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--color-text-dim);
+  }
+
+  .hd::after {
+    content: "";
+    flex: none;
+    align-self: center;
+    width: 34px;
+    height: 8px;
+    margin-right: 26px;
+    background: repeating-linear-gradient(
+      90deg,
+      var(--color-edge) 0 3px,
+      transparent 3px 7px
+    );
+    opacity: 0.7;
+  }
+
+  @media (width <= 560px) {
+    .hd h2,
+    .hd .t {
+      padding: 0 24px 0 10px;
+      font-size: 11.5px;
+      letter-spacing: 0.14em;
+    }
+
+    .hd .i {
+      font-size: 11px;
+      letter-spacing: 0.04em;
+    }
+
+    .hd::after {
+      display: none;
+    }
+  }
+
+  /* a frame that collapses: <details open> inside the frame, its <summary class="hd"> the title tab. A chevron before the tick strip shows whether it is open. */
+  .frame > details > summary.hd {
+    line-height: inherit;
+  }
+
+  .frame > details > summary.hd::after {
+    order: 2;
+    margin-inline-start: 0;
+    transform: none;
+  }
+
+  .frame > details > summary.hd::before {
+    content: "";
+    order: 1;
+    flex: none;
+    align-self: center;
+    width: var(--space-4);
+    height: var(--space-4);
+    margin-right: var(--space-3);
+    background: var(--pico-icon-chevron) no-repeat center / var(--space-4);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .frame > details > summary.hd::before {
+      transition: transform 0.2s;
+    }
+  }
+
+  .frame > details > :last-child {
+    margin-bottom: 0;
+  }
+
+  .frame:has(> details:not([open])) {
+    padding-bottom: 0;
+  }
+
+  .frame > details:not([open]) > summary.hd {
+    margin-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .frame > details:not([open]) > summary.hd::before {
+    transform: rotate(-90deg);
+  }
+
+  /* segmented control: buttons in one outlined strip; the pressed one is filled with the accent */
+  .seg {
+    display: inline-flex;
+    flex-wrap: wrap;
+    border: var(--line-width) solid var(--color-control-line);
+  }
+
+  .seg > button {
+    border: 0;
+    min-height: 32px;
+    padding: 0 var(--space-3);
+    margin: 0;
+  }
+
+  .seg > button + button {
+    box-shadow: -1px 0 0 var(--color-hair);
+  }
+
+  .group {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  .group > span {
+    font: 500 10px var(--font-display);
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+    color: var(--color-text-faint);
+  }
+
+  /* a toolbar, or the palette picker (js/picker.js wires it): labelled groups in a wrapping row */
+  .toolbar,
+  .picker {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-5);
+    align-items: end;
+  }
+
+  .toolbar {
+    margin-bottom: var(--space-4);
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  /* messages: a left bar and a caps lead in the tone's colour */
+  .msg {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 2px var(--space-3);
+    padding: var(--space-3) var(--space-4);
+    border-left: 3px solid var(--tone);
+    background: color-mix(in srgb, var(--tone) 9%, transparent);
+    font: var(--text-small);
+  }
+
+  .msg > b {
+    font: var(--text-label);
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+    color: var(--tone);
+    padding-top: 2px;
+  }
+
+  .msg > p {
+    margin: 0;
+  }
+
+  .msg[data-tone="info"] {
+    --tone: var(--color-info);
+  }
+
+  .msg[data-tone="success"] {
+    --tone: var(--color-success);
+  }
+
+  .msg[data-tone="warning"] {
+    --tone: var(--color-warning);
+  }
+
+  .msg[data-tone="danger"] {
+    --tone: var(--color-danger);
+  }
+
+  .msgs {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  /* empty state: a dashed sunk well with one line and one action */
+  .empty {
+    display: grid;
+    justify-items: start;
+    gap: var(--space-2);
+    padding: var(--space-5);
+    border: var(--line-width) dashed var(--color-line);
+    background: var(--color-surface-sunk);
+  }
+
+  .empty h3 {
+    margin: 0;
+  }
+
+  .empty p {
+    margin: 0;
+    color: var(--color-text-dim);
+    font: var(--text-small);
+  }
+
+  .tag {
+    display: inline-block;
+    margin-left: var(--space-1);
+    font: 500 10.5px var(--font-display);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+    border: var(--line-width) solid currentcolor;
+    padding: 2px 7px 1px;
+  }
+
+  .num {
+    font-family: var(--font-mono);
+    text-align: right;
+  }
+
+  /* a wide table scrolls inside its frame on a phone instead of pushing the page sideways */
+  .scroll {
+    overflow-x: auto;
+  }
+
+  .scroll > table {
+    min-width: 520px;
+  }
+}

@@ -20,6 +20,7 @@ from urllib.parse import urlsplit
 
 import yaml
 
+from gohome.design import FALLBACK_PALETTE, PALETTES
 from gohome.models import AppConfig, CategoryEntry, Directory, DirectoryItem, LinkEntry
 from gohome.normalize import normalize_name
 
@@ -30,7 +31,7 @@ _ENV_VAR_MAP: dict[str, str] = {
     "host": "GOHOME_HOST",
     "port": "GOHOME_PORT",
     "log_level": "GOHOME_LOG_LEVEL",
-    "default_theme": "GOHOME_DEFAULT_THEME",
+    "default_palette": "GOHOME_DEFAULT_PALETTE",
 }
 """Mapping from ``config.yml`` keys to their environment variable overrides."""
 
@@ -51,7 +52,7 @@ def load_app_config(config_dir: str) -> AppConfig:
     a warning but do not prevent startup.
 
     Supported environment variables: ``GOHOME_SITE_TITLE``, ``GOHOME_HOST``,
-    ``GOHOME_PORT``, ``GOHOME_LOG_LEVEL``, ``GOHOME_DEFAULT_THEME``.
+    ``GOHOME_PORT``, ``GOHOME_LOG_LEVEL``, ``GOHOME_DEFAULT_PALETTE``.
 
     Args:
         config_dir: Path to the directory containing ``config.yml``.
@@ -104,6 +105,29 @@ def load_app_config(config_dir: str) -> AppConfig:
             logger.warning("Invalid log_level %r; falling back to INFO", level_name)
             level_name = "info"
         kwargs["log_level"] = level_name
+
+    # The default palette must be one the design standard ships
+    if "default_palette" in kwargs:
+        palette = str(kwargs["default_palette"]).lower()
+        if palette not in PALETTES:
+            logger.warning(
+                "Unknown default_palette %r; falling back to %s",
+                palette,
+                FALLBACK_PALETTE,
+            )
+            palette = FALLBACK_PALETTE
+        kwargs["default_palette"] = palette
+
+    # Settings from before the design standard: say they do nothing now
+    if os.environ.get("GOHOME_DEFAULT_THEME") is not None:
+        logger.warning(
+            "GOHOME_DEFAULT_THEME is no longer read; use GOHOME_DEFAULT_PALETTE"
+        )
+    if (Path(config_dir) / "themes").is_dir():
+        logger.warning(
+            "Custom themes in themes/ are no longer loaded; GoHome uses the "
+            "design standard's palettes"
+        )
 
     return AppConfig(config_dir=str(Path(config_dir).resolve()), **kwargs)
 

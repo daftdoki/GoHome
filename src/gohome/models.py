@@ -10,6 +10,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from types import MappingProxyType
 
+from gohome.design import FALLBACK_PALETTE
+
 
 @dataclass(frozen=True)
 class LinkEntry:
@@ -81,7 +83,8 @@ class AppConfig:
         host: The address the server listens on.
         port: The port the server listens on.
         log_level: Python logging level name.
-        default_theme: The theme used when no user preference is set.
+        default_palette: The design standard's palette shown until the
+            user picks one.
         config_dir: Absolute path to the configuration directory.
     """
 
@@ -89,5 +92,5 @@ class AppConfig:
     host: str = "0.0.0.0"
     port: int = 8080
     log_level: str = "info"
-    default_theme: str = "default"
+    default_palette: str = FALLBACK_PALETTE
     config_dir: str = "."

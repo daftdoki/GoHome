@@ -267,6 +267,11 @@ effect.
 
 ### Theming
 
+> **Superseded:** GoHome now uses the design standard (see README,
+> "Palettes and Modes"). The themes, the `themes/` folder, the
+> `default_theme` setting and the theme cookies described here are gone;
+> `default_palette` and the standard's picker replace them.
+
 A theme is a single CSS file that uses CSS custom properties (variables) to
 define colors, fonts, and spacing. Light and dark mode variants are handled
 within the same file using CSS custom properties that are swapped via a

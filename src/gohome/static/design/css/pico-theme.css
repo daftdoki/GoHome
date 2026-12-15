@@ -1,0 +1,293 @@
+/* design-standards 0.2.0 */
+
+/* The design standard. Layer 2 of 3: Pico CSS 2.1.1 classless, themed by the tokens.
+   Pico sits in base.pico; the overrides below sit in base.theme, which wins over it whatever the specificity. */
+@import url("../vendor/pico/pico.classless.min.css") layer(base.pico);
+
+/* Pico bakes colours into its icons; css/icons.css redraws them in each palette version's colours */
+@import url("icons.css") layer(base.theme);
+
+@layer base.theme {
+  :root {
+    --pico-font-family: var(--font-body);
+    --pico-font-family-monospace: var(--font-mono);
+    --pico-font-size: 15px;
+    --pico-line-height: 1.55;
+    --pico-border-radius: var(--radius);
+    --pico-border-width: var(--line-width);
+    --pico-outline-width: var(--line-heavy);
+    --pico-spacing: var(--space-4);
+    --pico-typography-spacing-vertical: var(--space-3);
+    --pico-block-spacing-vertical: var(--space-4);
+    --pico-block-spacing-horizontal: var(--space-4);
+    --pico-form-element-spacing-vertical: 6px;
+    --pico-form-element-spacing-horizontal: 10px;
+    --pico-transition: none;
+    --pico-box-shadow: none;
+    --pico-button-box-shadow: none;
+    --pico-button-hover-box-shadow: none;
+    --pico-card-box-shadow: none;
+    --pico-background-color: var(--color-bg);
+    --pico-color: var(--color-text);
+    --pico-muted-color: var(--color-text-dim);
+    --pico-muted-border-color: var(--color-hair);
+    --pico-h1-color: var(--color-text);
+    --pico-h2-color: var(--color-text);
+    --pico-h3-color: var(--color-text);
+    --pico-primary: var(--color-accent);
+    --pico-primary-background: var(--color-accent);
+    --pico-primary-border: var(--color-accent);
+    --pico-primary-underline: var(--color-accent);
+    --pico-primary-hover: var(--color-accent);
+    --pico-primary-hover-background: var(--color-accent);
+    --pico-primary-hover-border: var(--color-accent);
+    --pico-primary-focus: var(--color-accent);
+    --pico-primary-inverse: var(--color-on-accent);
+    --pico-secondary-background: transparent;
+    --pico-secondary-border: var(--color-control-line);
+    --pico-secondary-hover-background: transparent;
+    --pico-secondary-hover-border: var(--color-edge);
+    --pico-secondary-inverse: var(--color-text);
+    --pico-form-element-background-color: var(--color-surface-sunk);
+    --pico-form-element-selected-background-color: var(--color-surface-sunk);
+    --pico-form-element-active-background-color: var(--color-surface-sunk);
+    --pico-form-element-border-color: var(--color-control-line);
+    --pico-form-element-active-border-color: var(--color-accent);
+    --pico-form-element-focus-color: transparent;
+    --pico-form-element-color: var(--color-text);
+    --pico-form-element-placeholder-color: var(--color-text-faint);
+    --pico-form-element-invalid-border-color: var(--color-danger);
+    --pico-form-element-invalid-active-border-color: var(--color-danger);
+    --pico-form-element-invalid-focus-color: transparent;
+    --pico-form-element-valid-border-color: var(--color-control-line);
+    --pico-form-element-valid-active-border-color: var(--color-accent);
+    --pico-form-element-valid-focus-color: transparent;
+    --pico-table-border-color: var(--color-hair);
+    --pico-card-background-color: var(--color-surface);
+    --pico-code-background-color: var(--color-surface-sunk);
+    --pico-code-color: var(--color-text);
+    --pico-mark-background-color: var(--color-accent);
+    --pico-mark-color: var(--color-on-accent);
+    --pico-del-color: var(--color-danger);
+    --pico-ins-color: var(--color-success);
+    --pico-progress-background-color: var(--color-hair);
+    --pico-progress-color: var(--color-accent);
+    --pico-accordion-close-summary-color: var(--color-text);
+    --pico-accordion-open-summary-color: var(--color-text);
+    --pico-accordion-active-summary-color: var(--color-accent);
+    --pico-switch-checked-background-color: var(--color-accent);
+    --pico-modal-overlay-background-color: rgb(0 0 0 / 55%);
+  }
+
+  /* what the variables cannot reach: the grid ground, caps labels, the heavy bottom edge, the layout width */
+  body {
+    background:
+      linear-gradient(var(--color-grid) 1px, transparent 1px) 0 0 / 64px 64px,
+      linear-gradient(90deg, var(--color-grid) 1px, transparent 1px) 0 0 / 64px
+        64px,
+      var(--color-bg);
+    background-attachment: fixed;
+  }
+
+  body > header,
+  body > main,
+  body > footer {
+    max-width: 1200px;
+    padding-block: 0;
+    padding-inline: max(var(--space-4), env(safe-area-inset-left, 0px));
+  }
+
+  /* the page footer: a surface band across the whole viewport, under a heavy edge; its padding keeps the content in line with the page */
+  body > footer {
+    max-width: none;
+    margin-top: var(--space-6);
+    padding-block: var(--space-4);
+    padding-left: max(
+      var(--space-4),
+      env(safe-area-inset-left, 0px),
+      calc((100% - 1200px) / 2 + var(--space-4))
+    );
+    padding-right: max(
+      var(--space-4),
+      env(safe-area-inset-right, 0px),
+      calc((100% - 1200px) / 2 + var(--space-4))
+    );
+    background: var(--color-surface);
+    border-top: var(--line-heavy) solid var(--color-edge);
+  }
+
+  h1 {
+    font: var(--text-h1);
+    letter-spacing: var(--track-control);
+    text-transform: uppercase;
+  }
+
+  h2 {
+    font: var(--text-h2);
+    letter-spacing: 0.03em;
+  }
+
+  h3 {
+    font: var(--text-h3);
+    letter-spacing: 0.03em;
+  }
+
+  label {
+    display: grid;
+    gap: var(--space-1);
+  }
+
+  legend,
+  label,
+  th,
+  dt,
+  figcaption,
+  caption {
+    font: var(--text-label);
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+    color: var(--color-text-faint);
+  }
+
+  label:has(> input[type="checkbox"], > input[type="radio"]) {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font: var(--text-small);
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--color-text);
+  }
+
+  label small {
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]),
+  select,
+  textarea {
+    font: var(--text-body);
+    letter-spacing: 0;
+    text-transform: none;
+    border-bottom-width: var(--line-heavy);
+  }
+
+  input[type="search"] {
+    border-radius: var(--radius);
+  }
+
+  small {
+    font: var(--text-small);
+    color: var(--color-text-dim);
+  }
+
+  label small,
+  label + small {
+    margin-top: 0;
+  }
+
+  button,
+  input[type="submit"],
+  input[type="reset"],
+  input[type="button"] {
+    font: var(--text-control);
+    letter-spacing: var(--track-control);
+    text-transform: uppercase;
+    padding: 0 var(--space-4);
+    min-height: var(--control-height);
+    border-bottom-width: var(--line-heavy);
+    color: var(--color-text);
+    background: transparent;
+    border-color: var(--color-control-line);
+  }
+
+  button[type="submit"],
+  input[type="submit"] {
+    width: auto;
+    margin: 0;
+  }
+
+  button[type="submit"],
+  input[type="submit"],
+  button[aria-pressed="true"] {
+    color: var(--color-on-accent);
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  a:focus-visible {
+    outline: var(--line-heavy) solid var(--color-accent);
+    outline-offset: 2px;
+    box-shadow: none;
+  }
+
+  input[aria-invalid="true"] + small,
+  select[aria-invalid="true"] + small,
+  textarea[aria-invalid="true"] + small {
+    color: var(--color-danger);
+    font-weight: 500;
+  }
+
+  table {
+    font: var(--text-small);
+    margin-bottom: 0;
+  }
+
+  caption {
+    text-align: left;
+    padding-bottom: var(--space-2);
+  }
+
+  th,
+  td {
+    padding: var(--space-2) var(--space-3);
+    background-color: transparent;
+  }
+
+  thead th {
+    border-bottom: var(--line-heavy) solid var(--color-line);
+  }
+
+  td > data,
+  td > time {
+    font-family: var(--font-mono);
+  }
+
+  tbody tr:hover {
+    background: color-mix(in srgb, var(--color-accent) 7%, transparent);
+  }
+
+  details summary {
+    font: var(--text-control);
+    letter-spacing: var(--track-control);
+    text-transform: uppercase;
+  }
+
+  fieldset {
+    padding: var(--space-3) var(--space-4) var(--space-4);
+    border: var(--line-width) solid var(--color-hair);
+  }
+
+  form {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  form > *,
+  fieldset > *,
+  button,
+  label > input,
+  label > select,
+  label > textarea {
+    margin-bottom: 0;
+  }
+
+  :disabled {
+    opacity: 0.45;
+  }
+}

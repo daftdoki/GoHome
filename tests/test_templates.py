@@ -6,6 +6,7 @@ import importlib.metadata
 from typing import TYPE_CHECKING
 
 from gohome import create_app
+from gohome.design import PALETTES
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -44,10 +45,10 @@ class TestRootTemplate:
         assert "YouTube" in html
 
     def test_descriptions_rendered(self, client: FlaskClient) -> None:
-        """Link and category descriptions appear inline with ' - ' prefix."""
+        """A link's description follows it; a category's sits in its title tab."""
         html = client.get("/").get_data(as_text=True)
-        assert " - A search engine" in html
-        assert " - Video services" in html
+        assert '<span class="description">A search engine</span>' in html
+        assert '<span class="i description">Video services</span>' in html
 
     def test_slugs_rendered_with_aliases(self, client: FlaskClient) -> None:
         """Entries with aliases show primary slug and alias slugs."""
@@ -70,11 +71,6 @@ class TestRootTemplate:
         for slug in ("google", "kagi", "netflix", "youtube", "streaming"):
             assert slug in html
 
-    def test_description_inline_with_link(self, client: FlaskClient) -> None:
-        """Descriptions appear inline with the link name, prefixed by ' - '."""
-        html = client.get("/").get_data(as_text=True)
-        assert " - A search engine" in html
-
     def test_breadcrumbs_root(self, client: FlaskClient) -> None:
         """The root page shows 'Home' as plain text (no link)."""
         html = client.get("/").get_data(as_text=True)
@@ -85,11 +81,43 @@ class TestRootTemplate:
         html = client.get("/").get_data(as_text=True)
         header_start = html.index("<header>")
         header_end = html.index("</header>")
-        main_start = html.index("<main>")
+        main_start = html.index("<main")
         main_end = html.index("</main>")
         cat_nav_pos = html.index('class="category-nav"')
         assert header_start < cat_nav_pos < header_end
         assert not (main_start < cat_nav_pos < main_end)
+
+    def test_masthead_holds_the_site_title(self, client: FlaskClient) -> None:
+        """The site title sits in the standard's masthead."""
+        html = client.get("/").get_data(as_text=True)
+        masthead = html.index('class="masthead"')
+        assert masthead < html.index("<h1>GoHome</h1>") < html.index("</header>")
+
+    def test_each_category_is_a_frame_its_title_tab_collapses(
+        self, client: FlaskClient
+    ) -> None:
+        """A category is a frame; its summary is the title tab."""
+        html = client.get("/").get_data(as_text=True)
+        start = html.index('<section class="frame category" id="streaming"')
+        end = html.index("</section>", start)
+        frame = html[start:end]
+        assert "<details open>" in frame
+        assert '<summary class="hd"' in frame
+        assert '<h2 id="streaming-h">Streaming</h2>' in frame
+
+    def test_top_level_links_sit_in_a_links_frame(self, client: FlaskClient) -> None:
+        """Links outside any category share one frame titled Links."""
+        html = client.get("/").get_data(as_text=True)
+        start = html.index('data-testid="links"')
+        frame = html[start : html.index("</section>", start)]
+        assert ">Links</h2>" in frame
+        assert 'href="https://google.com"' in frame
+        assert "Netflix" not in frame
+
+    def test_gohome_css_loads_after_the_standard(self, client: FlaskClient) -> None:
+        """gohome.css follows components.css, so its rules win."""
+        html = client.get("/").get_data(as_text=True)
+        assert html.index("design/css/components.css") < html.index("gohome.css")
 
     def test_meta_charset(self, client: FlaskClient) -> None:
         """The template includes a charset meta tag."""
@@ -101,32 +129,39 @@ class TestRootTemplate:
         html = client.get("/").get_data(as_text=True)
         assert "viewport" in html
 
-    def test_theme_select_in_footer(self, client: FlaskClient) -> None:
-        """The footer contains a theme select dropdown."""
+    def test_footer_has_a_picker_button_for_each_palette_and_mode(
+        self, client: FlaskClient
+    ) -> None:
+        """The footer's picker offers every palette the standard ships."""
         html = client.get("/").get_data(as_text=True)
-        assert 'id="theme-select"' in html
+        footer = html[html.index("<footer") :]
+        assert "data-picker" in footer
+        for palette in PALETTES:
+            assert f'data-palette="{palette}"' in footer
+            assert f'data-testid="picker-palette-{palette}"' in footer
+        for mode in ("system", "dark", "light"):
+            assert f'data-testid="picker-mode-{mode}"' in footer
 
-    def test_mode_select_in_footer(self, client: FlaskClient) -> None:
-        """The footer contains a mode select dropdown."""
+    def test_html_carries_the_configured_default_palette(
+        self, client: FlaskClient
+    ) -> None:
+        """The server writes the default palette on <html> for picker-head.js."""
         html = client.get("/").get_data(as_text=True)
-        assert 'id="mode-select"' in html
+        assert '<html lang="en" data-palette="classy">' in html
 
-    def test_default_theme_selected(self, client: FlaskClient) -> None:
-        """The default theme is pre-selected in the dropdown."""
+    def test_the_standard_loads_before_and_after_the_page(
+        self, client: FlaskClient
+    ) -> None:
+        """picker-head.js comes before the stylesheets; picker.js is deferred."""
         html = client.get("/").get_data(as_text=True)
-        assert 'value="default" selected' in html
-
-    def test_retro_theme_options_present(self, client: FlaskClient) -> None:
-        """All three retro themes appear as options in the dropdown."""
-        html = client.get("/").get_data(as_text=True)
-        assert 'value="retro-green"' in html
-        assert 'value="retro-amber"' in html
-        assert 'value="retro-ansi"' in html
-
-    def test_bundled_theme_served_from_static(self, client: FlaskClient) -> None:
-        """Bundled themes are linked from the static endpoint, not /themes/."""
-        html = client.get("/").get_data(as_text=True)
-        assert "/static/default.css" in html
+        order = [
+            html.index("design/js/picker-head.js"),
+            html.index("design/css/tokens.css"),
+            html.index("design/css/pico-theme.css"),
+            html.index("design/css/components.css"),
+        ]
+        assert order == sorted(order)
+        assert 'design/js/picker.js" defer' in html
 
 
 class TestCategoryTemplate:
@@ -140,7 +175,7 @@ class TestCategoryTemplate:
     def test_breadcrumbs_category(self, client: FlaskClient) -> None:
         """Category pages show Home (link) > CategoryName (plain text)."""
         html = client.get("/streaming").get_data(as_text=True)
-        assert '<a href="/">Home</a>' in html
+        assert '<a href="/" data-testid="breadcrumb-1">Home</a>' in html
         assert "<span>Streaming</span>" in html
 
     def test_category_links_rendered(self, client: FlaskClient) -> None:
@@ -179,7 +214,7 @@ class TestVersionFooter:
     def test_github_link_rendered(self, client: FlaskClient) -> None:
         """The GitHub repo link is rendered as a clickable anchor."""
         html = client.get("/").get_data(as_text=True)
-        assert '<a href="https://github.com/daftdoki/GoHome">' in html
+        assert '<a href="https://github.com/daftdoki/GoHome"' in html
 
 
 class TestTopAnchor:
@@ -209,13 +244,13 @@ class TestTopAnchor:
 
 
 class TestCategoryNav:
-    """Verify the Categories: nav only renders when categories exist."""
+    """Verify the category nav only renders when categories exist."""
 
     def test_nav_present_with_categories(self, client: FlaskClient) -> None:
         """The sample directory has categories, so the nav renders."""
         html = client.get("/").get_data(as_text=True)
         assert 'class="category-nav"' in html
-        assert "Categories:" in html
+        assert 'aria-label="Category navigation"' in html
 
     def test_nav_absent_without_categories(self, tmp_path: Path) -> None:
         """A links-only directory renders no category nav."""
@@ -226,4 +261,4 @@ class TestCategoryNav:
         app = create_app(str(tmp_path))
         html = app.test_client().get("/").get_data(as_text=True)
         assert "category-nav" not in html
-        assert "Categories:" not in html
+        assert "Category navigation" not in html

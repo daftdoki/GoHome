@@ -2,7 +2,8 @@
   "globs": [
     "**/*.md",
     "!.venv/**",
-    "!node_modules/**"
+    "!node_modules/**",
+    "!src/gohome/static/design/**"
   ],
   "config": {
     "MD024": {

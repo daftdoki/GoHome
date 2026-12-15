@@ -28,16 +28,15 @@ SAMPLE_CONFIG_DIR = str(Path(__file__).resolve().parent.parent.parent / "sample_
 
 
 def pytest_configure(config: pytest.Config) -> None:
-    """Default to WebKit when no ``--browser`` flag is explicitly provided.
+    """Run Chromium, Firefox and WebKit when no ``--browser`` flag is given.
 
-    WebKit is lighter weight than Chromium and sufficient for verifying
-    cookie behaviour, page reloads, and DOM rendering.
+    The design standard requires every layout to be checked in all three.
 
     Args:
         config: The pytest configuration object.
     """
     if not config.getoption("--browser", default=None):
-        config.option.browser = ["webkit"]
+        config.option.browser = ["chromium", "firefox", "webkit"]
 
 
 def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:

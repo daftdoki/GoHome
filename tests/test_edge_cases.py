@@ -162,5 +162,5 @@ class TestContentType:
         app = create_app(str(tmp_path))
         app.config["TESTING"] = True
         with app.test_client() as c:
-            response = c.get("/static/default.css")
+            response = c.get("/static/design/css/tokens.css")
             assert "text/css" in response.content_type

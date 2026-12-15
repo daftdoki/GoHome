@@ -268,8 +268,7 @@ class TestNotFoundNotice:
     def test_notice_shown(self, client: FlaskClient) -> None:
         """A notfound value renders a status notice naming the link."""
         html = client.get("/?notfound=foo").get_data(as_text=True)
-        assert 'class="notfound"' in html
-        assert 'role="status"' in html
+        assert ('<div class="msg notfound" data-tone="warning" role="status"') in html
         assert 'No link named "foo"' in html
 
     def test_notice_absent_by_default(self, client: FlaskClient) -> None:
@@ -280,7 +279,7 @@ class TestNotFoundNotice:
     def test_notice_absent_when_empty(self, client: FlaskClient) -> None:
         """An empty notfound value renders no notice."""
         html = client.get("/?notfound=").get_data(as_text=True)
-        assert 'class="notfound"' not in html
+        assert "notfound" not in html
 
     def test_notice_shows_normalized_slug(self, client: FlaskClient) -> None:
         """The notice shows the slug, so HTML and prose cannot be injected."""
@@ -300,7 +299,7 @@ class TestNotFoundNotice:
     def test_notice_absent_when_slug_empty(self, client: FlaskClient) -> None:
         """A value with no slug characters renders no notice."""
         html = client.get("/?notfound=!!!").get_data(as_text=True)
-        assert 'class="notfound"' not in html
+        assert "notfound" not in html
 
     def test_notice_truncated(self, client: FlaskClient) -> None:
         """Values longer than 100 characters are cut to 100."""

@@ -1,0 +1,132 @@
+/* GoHome's own rules, on top of the design standard in static/design.
+   Every value comes from the standard's tokens. Loaded after
+   components.css and outside its layers, so these rules win. */
+
+/* The breadcrumbs and the category jump links share one row. */
+.nav-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-5);
+  margin-bottom: var(--space-5);
+}
+
+.nav-row nav ul {
+  flex-wrap: wrap;
+  margin: 0;
+}
+
+.nav-row nav li {
+  padding-block: var(--space-1);
+}
+
+/* A list of links: name, description, then the slugs to type. */
+.links {
+  margin: 0;
+  padding: 0;
+}
+
+.links .link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--space-3);
+  padding-block: var(--space-2);
+  border-bottom: var(--line-width) solid var(--color-hair);
+  list-style: none;
+}
+
+.links .link:last-child {
+  border-bottom: 0;
+}
+
+.links .description {
+  color: var(--color-text-dim);
+}
+
+.aliases {
+  font: var(--text-small);
+  font-family: var(--font-mono);
+  color: var(--color-text-faint);
+}
+
+.links .aliases {
+  margin-left: auto;
+}
+
+/* A category's own page link, at the end of its title tab. */
+.category-link {
+  align-self: center;
+  font: var(--text-body);
+  padding-inline: var(--space-3);
+  text-decoration: none;
+}
+
+.back-to-top {
+  margin: var(--space-3) 0 0;
+  font: var(--text-small);
+}
+
+/* standard-gap: a frame whose title tab collapses it. Pico draws a
+   chevron in summary::after, which .hd::after replaces with its tick
+   strip, so nothing shows whether the frame is open. */
+.frame > details {
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+.frame > details > summary.hd {
+  cursor: pointer;
+  list-style: none;
+  line-height: inherit;
+}
+
+.frame > details > summary.hd::-webkit-details-marker {
+  display: none;
+}
+
+.frame > details > summary.hd::after {
+  transform: none;
+  float: none;
+}
+
+.frame > details > summary.hd::before {
+  content: "";
+  order: 9;
+  flex: none;
+  align-self: center;
+  width: var(--space-4);
+  height: var(--space-4);
+  margin-right: var(--space-3);
+  background: var(--pico-icon-chevron) no-repeat center / var(--space-4);
+}
+
+.frame:has(> details:not([open])) {
+  padding-bottom: 0;
+}
+
+.frame > details:not([open]) > summary.hd {
+  margin-bottom: 0;
+  border-bottom: 0;
+}
+
+.frame > details:not([open]) > summary.hd::before {
+  transform: rotate(-90deg);
+}
+
+/* standard-gap: a footer band for the picker. The reference page draws
+   one in its own <style> as .switcher; every app with a picker needs it. */
+.site-footer {
+  margin-top: var(--space-6);
+  padding-block: var(--space-4);
+  background: var(--color-surface);
+  border-top: var(--line-heavy) solid var(--color-edge);
+}
+
+.version-info {
+  margin: var(--space-4) 0 0;
+  font: var(--text-small);
+  color: var(--color-text-dim);
+}

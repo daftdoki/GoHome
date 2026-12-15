@@ -8,6 +8,7 @@ link redirect behaviour verified via Playwright's API request context.
 
 from __future__ import annotations
 
+import pytest
 from playwright.sync_api import APIRequestContext, Page, expect
 
 
@@ -49,6 +50,46 @@ class TestPicker:
         page.goto("/streaming")
         expect(html).to_have_attribute("data-palette", "acid")
         expect(html).to_have_attribute("data-mode", "light")
+
+
+# ---------------------------------------------------------------------------
+# Layout at a phone width and a desktop width
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("width", [390, 1280])
+@pytest.mark.parametrize("path", ["/", "/streaming"])
+def test_the_page_runs_past_neither_edge(page: Page, path: str, width: int) -> None:
+    """The root and a category page fit the viewport at 390 and 1280 px."""
+    page.set_viewport_size({"width": width, "height": 900})
+    page.goto(path)
+    page.wait_for_function("document.fonts.status === 'loaded'")
+    overflow = page.evaluate(
+        "document.documentElement.scrollWidth - document.documentElement.clientWidth"
+    )
+    assert overflow == 0
+    off_edge = page.evaluate(
+        """() => [...document.querySelectorAll('body *')]
+            .filter(e => e.getClientRects().length)
+            .filter(e => {
+                const r = e.getBoundingClientRect();
+                return r.left < -0.5 || r.right > innerWidth + 0.5;
+            })
+            .map(e => e.tagName + (e.className ? '.' + e.className : ''))"""
+    )
+    assert off_edge == []
+
+
+@pytest.mark.parametrize("path", ["/", "/streaming", "/?notfound=x"])
+def test_every_link_summary_and_button_has_a_testid(page: Page, path: str) -> None:
+    """The design standard asks for a data-testid on every interactive element."""
+    page.goto(path)
+    missing = page.evaluate(
+        """() => [...document.querySelectorAll('a, summary, button')]
+            .filter(e => !e.dataset.testid)
+            .map(e => e.outerHTML.slice(0, 80))"""
+    )
+    assert missing == []
 
 
 # ---------------------------------------------------------------------------

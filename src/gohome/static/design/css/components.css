@@ -167,6 +167,59 @@
     }
   }
 
+  /* a frame that collapses: <details open> inside the frame, its <summary class="hd"> the title tab. A chevron before the tick strip shows whether it is open. */
+  .frame > details {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .frame > details > summary.hd {
+    cursor: pointer;
+    list-style: none;
+    line-height: inherit;
+  }
+
+  .frame > details > summary.hd::-webkit-details-marker {
+    display: none;
+  }
+
+  .frame > details > summary.hd::after {
+    order: 2;
+    float: none;
+    margin-left: 0;
+    transform: none;
+  }
+
+  .frame > details > summary.hd::before {
+    content: "";
+    order: 1;
+    flex: none;
+    align-self: center;
+    width: var(--space-4);
+    height: var(--space-4);
+    margin-right: var(--space-3);
+    background: var(--pico-icon-chevron) no-repeat center / var(--space-4);
+    transition: transform 0.2s;
+  }
+
+  .frame > details > summary.hd > * {
+    order: 0;
+  }
+
+  .frame:has(> details:not([open])) {
+    padding-bottom: 0;
+  }
+
+  .frame > details:not([open]) > summary.hd {
+    margin-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .frame > details:not([open]) > summary.hd::before {
+    transform: rotate(-90deg);
+  }
+
   /* segmented control: buttons in one outlined strip; the pressed one is filled with the accent */
   .seg {
     display: inline-flex;

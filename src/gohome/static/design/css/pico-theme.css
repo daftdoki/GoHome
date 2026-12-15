@@ -97,6 +97,18 @@
     padding-inline: max(var(--space-4), env(safe-area-inset-left, 0px));
   }
 
+  /* the page footer: a surface band across the whole viewport, under a heavy edge; its content stays in line with the page */
+  body > footer {
+    margin-top: var(--space-6);
+    padding-block: var(--space-4);
+    background: var(--color-surface);
+    border-top: var(--line-heavy) solid var(--color-edge);
+    border-image: linear-gradient(var(--color-edge) 0 0) 1 / var(--line-heavy) 0
+      0 / 0 100vmax;
+    box-shadow: 0 0 0 100vmax var(--color-surface);
+    clip-path: inset(0 -100vmax);
+  }
+
   h1 {
     font: var(--text-h1);
     letter-spacing: var(--track-control);

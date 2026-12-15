@@ -1,0 +1,13 @@
+{
+  "version": "0.1.0",
+  "palettes": [
+    "classy",
+    "backdraft",
+    "synthwave",
+    "acid"
+  ],
+  "modes": [
+    "dark",
+    "light"
+  ]
+}

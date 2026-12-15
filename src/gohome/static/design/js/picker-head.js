@@ -1,4 +1,4 @@
-/* design-standards 0.1.0 */
+/* design-standards 0.2.0 */
 // Applies the palette and mode before the first paint. Put it in <head>,
 // before the first stylesheet: as a <script src>, or pasted inline.
 // Order: a ?palette= or ?mode= query (this load only), then the user's saved

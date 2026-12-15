@@ -1,4 +1,4 @@
-/* design-standards 0.1.0 */
+/* design-standards 0.2.0 */
 // Wires every [data-picker] control. Its buttons carry data-palette="NAME"
 // or data-mode="dark|light|system". A click sets the attribute on <html>,
 // saves the choice in localStorage under "design-standards", and moves

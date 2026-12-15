@@ -1,4 +1,4 @@
-/* design-standards 0.1.0 */
+/* design-standards 0.2.0 */
 
 /* The design standard. Layer 3 of 3: class-based components, added as apps need them.
    From hifi's chrome B: a 2 px line on a chamfered outline, a title tab with an inline hint, segmented controls. */
@@ -168,26 +168,13 @@
   }
 
   /* a frame that collapses: <details open> inside the frame, its <summary class="hd"> the title tab. A chevron before the tick strip shows whether it is open. */
-  .frame > details {
-    margin: 0;
-    padding: 0;
-    border: 0;
-  }
-
   .frame > details > summary.hd {
-    cursor: pointer;
-    list-style: none;
     line-height: inherit;
-  }
-
-  .frame > details > summary.hd::-webkit-details-marker {
-    display: none;
   }
 
   .frame > details > summary.hd::after {
     order: 2;
-    float: none;
-    margin-left: 0;
+    margin-inline-start: 0;
     transform: none;
   }
 
@@ -200,11 +187,16 @@
     height: var(--space-4);
     margin-right: var(--space-3);
     background: var(--pico-icon-chevron) no-repeat center / var(--space-4);
-    transition: transform 0.2s;
   }
 
-  .frame > details > summary.hd > * {
-    order: 0;
+  @media (prefers-reduced-motion: no-preference) {
+    .frame > details > summary.hd::before {
+      transition: transform 0.2s;
+    }
+  }
+
+  .frame > details > :last-child {
+    margin-bottom: 0;
   }
 
   .frame:has(> details:not([open])) {

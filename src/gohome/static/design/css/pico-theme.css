@@ -1,4 +1,4 @@
-/* design-standards 0.1.0 */
+/* design-standards 0.2.0 */
 
 /* The design standard. Layer 2 of 3: Pico CSS 2.1.1 classless, themed by the tokens.
    Pico sits in base.pico; the overrides below sit in base.theme, which wins over it whatever the specificity. */
@@ -97,16 +97,23 @@
     padding-inline: max(var(--space-4), env(safe-area-inset-left, 0px));
   }
 
-  /* the page footer: a surface band across the whole viewport, under a heavy edge; its content stays in line with the page */
+  /* the page footer: a surface band across the whole viewport, under a heavy edge; its padding keeps the content in line with the page */
   body > footer {
+    max-width: none;
     margin-top: var(--space-6);
     padding-block: var(--space-4);
+    padding-left: max(
+      var(--space-4),
+      env(safe-area-inset-left, 0px),
+      calc((100% - 1200px) / 2 + var(--space-4))
+    );
+    padding-right: max(
+      var(--space-4),
+      env(safe-area-inset-right, 0px),
+      calc((100% - 1200px) / 2 + var(--space-4))
+    );
     background: var(--color-surface);
     border-top: var(--line-heavy) solid var(--color-edge);
-    border-image: linear-gradient(var(--color-edge) 0 0) 1 / var(--line-heavy) 0
-      0 / 0 100vmax;
-    box-shadow: 0 0 0 100vmax var(--color-surface);
-    clip-path: inset(0 -100vmax);
   }
 
   h1 {

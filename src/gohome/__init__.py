@@ -1,6 +1,6 @@
 """GoHome — a self-hosted link directory and redirector service.
 
-GoHome is a simple, themeable web application that serves a directory of
+GoHome is a simple web application that serves a directory of
 links and provides short-URL redirects.  Configure it with YAML files,
 deploy it with Docker, and access your links at ``go/link-name``.
 
@@ -18,14 +18,13 @@ from flask import Flask
 from gohome.config import load_app_config, load_directory
 from gohome.models import AppConfig, CategoryEntry, Directory
 from gohome.routes import register_routes
-from gohome.themes import BUNDLED_THEMES, discover_themes
 
 
 def create_app(config_dir: str = ".") -> Flask:
     """Build and configure the GoHome Flask application.
 
     Loads configuration from *config_dir*, validates the directory, sets up
-    logging, discovers themes, registers a custom Jinja2 ``category`` test,
+    logging, registers a custom Jinja2 ``category`` test,
     registers all routes, and injects the package version into every
     template context via a context processor.
 
@@ -42,18 +41,15 @@ def create_app(config_dir: str = ".") -> Flask:
 
     app_config: AppConfig = load_app_config(config_dir)
     directory: Directory = load_directory(config_dir)
-    themes: list[str] = discover_themes(config_dir)
 
     # Apply the configured log level now that AppConfig is known
     logging.getLogger().setLevel(app_config.log_level.upper())
 
     app = Flask(__name__)
 
-    # Store config, directory, themes, and bundled theme set for route access
+    # Store config and directory for route access
     app.config["GOHOME_APP_CONFIG"] = app_config
     app.config["GOHOME_DIRECTORY"] = directory
-    app.config["GOHOME_THEMES"] = themes
-    app.config["GOHOME_BUNDLED_THEMES"] = frozenset(BUNDLED_THEMES)
 
     # Register custom Jinja2 test: {% if item is category %}
     def _is_category(value: Any) -> bool:

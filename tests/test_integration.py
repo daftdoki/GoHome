@@ -5,8 +5,7 @@ These tests verify the three core scenarios described in the requirements:
 2. Link name path returns a 302 redirect to the configured URL.
 3. Category name path returns that category's link listing.
 
-Additional scenarios verify unknown paths, multi-segment paths, and
-the custom theme CSS endpoint.
+Additional scenarios verify unknown paths and multi-segment paths.
 """
 
 from __future__ import annotations
@@ -212,13 +211,3 @@ class TestCategoryNav:
         """Category pages do not contain back-to-top links."""
         html = integration_client.get("/streaming").get_data(as_text=True)
         assert 'class="back-to-top"' not in html
-
-
-class TestThemeCSS:
-    """Verify the default theme CSS endpoint."""
-
-    def test_default_css_served(self, integration_client: FlaskClient) -> None:
-        """The default theme CSS is served via the static endpoint."""
-        response = integration_client.get("/static/default.css")
-        assert response.status_code == 200
-        assert "text/css" in response.content_type

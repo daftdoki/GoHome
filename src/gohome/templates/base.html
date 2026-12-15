@@ -1,18 +1,18 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-palette="{{ default_palette }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="{{ site_title }} — link directory and redirector">
     <title>{% if page_title %}{{ site_title }} — {{ page_title }}{% else %}{{ site_title }}{% endif %}</title>
     <link rel="icon" href="{{ url_for('static', filename='favicon.ico') }}">
-    {% if active_theme in bundled_themes %}
-    <link rel="stylesheet" href="{{ url_for('static', filename=active_theme + '.css') }}">
-    {% else %}
-    <link rel="stylesheet" href="{{ url_for('serve_theme_css', theme_name=active_theme) }}">
-    {% endif %}
+    <script src="{{ url_for('static', filename='design/js/picker-head.js') }}"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='design/css/tokens.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='design/css/pico-theme.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='design/css/components.css') }}">
+    <script src="{{ url_for('static', filename='design/js/picker.js') }}" defer></script>
 </head>
-<body class="{{ active_mode }}" id="gohome-top">
+<body id="gohome-top">
     <header>
         <h1>{{ site_title }}</h1>
         <div class="nav-row">
@@ -90,19 +90,17 @@
     </main>
 
     <footer>
-        <div class="controls">
-            <label for="theme-select">Theme:</label>
-            <select id="theme-select">
-                {% for theme in themes %}
-                <option value="{{ theme }}"{% if theme == active_theme %} selected{% endif %}>{{ theme }}</option>
+        <div class="picker" data-picker>
+            <div class="seg" role="group" aria-label="Palette">
+                {% for palette in palettes %}
+                <button type="button" data-palette="{{ palette }}" data-testid="picker-palette-{{ palette }}">{{ palette|capitalize }}</button>
                 {% endfor %}
-            </select>
-            <label for="mode-select">Mode:</label>
-            <select id="mode-select">
-                <option value=""{% if active_mode == '' %} selected{% endif %}>Auto</option>
-                <option value="light"{% if active_mode == 'light' %} selected{% endif %}>Light</option>
-                <option value="dark"{% if active_mode == 'dark' %} selected{% endif %}>Dark</option>
-            </select>
+            </div>
+            <div class="seg" role="group" aria-label="Mode">
+                <button type="button" data-mode="system" data-testid="picker-mode-system">System</button>
+                <button type="button" data-mode="dark" data-testid="picker-mode-dark">Dark</button>
+                <button type="button" data-mode="light" data-testid="picker-mode-light">Light</button>
+            </div>
         </div>
         <div class="version-info">
             GoHome Version {{ gohome_version }} — <a href="https://github.com/daftdoki/GoHome">github.com/daftdoki/GoHome</a>

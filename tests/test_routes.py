@@ -215,6 +215,14 @@ class TestUnknownPaths:
         assert response.status_code == 302
         assert response.headers["Location"] == "/?notfound=a%20b%26c%3Cd"
 
+    def test_old_theme_stylesheet_path_redirects_to_root(
+        self, client: FlaskClient
+    ) -> None:
+        """/themes/x.css is a multi-segment path like any other."""
+        response = client.get("/themes/nord.css")
+        assert response.status_code == 302
+        assert response.headers["Location"] == "/"
+
     def test_multi_segment_redirects(self, client: FlaskClient) -> None:
         """Multi-segment paths redirect to the root."""
         response = client.get("/streaming/netflix")

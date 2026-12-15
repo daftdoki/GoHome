@@ -1,7 +1,7 @@
 """Flask route handlers for the GoHome application.
 
 Defines the root directory page, slug-based redirects and category
-pages, the favicon, custom theme CSS serving, and a
+pages, the favicon, and a
 ``Cache-Control: no-cache`` hook for HTML responses.
 """
 
@@ -10,15 +10,14 @@ from __future__ import annotations
 import logging
 import re
 import string
-from pathlib import Path
 from urllib.parse import quote, quote_from_bytes, urlsplit, urlunsplit
 
 import werkzeug
-from flask import Flask, Response, abort, redirect, render_template, request
+from flask import Flask, Response, redirect, render_template, request
 
 from gohome.models import AppConfig, Directory, LinkEntry
 from gohome.normalize import normalize_name
-from gohome.themes import resolve_theme
+from gohome.design import PALETTES
 
 _NOTFOUND_MAX_LENGTH = 100
 
@@ -112,10 +111,6 @@ def register_routes(app: Flask) -> None:
         """
         app_config: AppConfig = app.config["GOHOME_APP_CONFIG"]
         directory: Directory = app.config["GOHOME_DIRECTORY"]
-        themes: list[str] = app.config["GOHOME_THEMES"]
-        bundled_themes: frozenset[str] = app.config["GOHOME_BUNDLED_THEMES"]
-
-        active_theme, active_mode = _read_preferences(app_config, themes)
 
         return render_template(
             "base.html",
@@ -127,11 +122,8 @@ def register_routes(app: Flask) -> None:
             notfound=normalize_name(request.args.get("notfound", ""))[
                 :_NOTFOUND_MAX_LENGTH
             ],
-            themes=themes,
-            active_theme=active_theme,
-            active_mode=active_mode,
+            palettes=PALETTES,
             default_palette=app_config.default_palette,
-            bundled_themes=bundled_themes,
         )
 
     @app.route("/<path:path>")
@@ -157,7 +149,6 @@ def register_routes(app: Flask) -> None:
 
         app_config: AppConfig = app.config["GOHOME_APP_CONFIG"]
         directory: Directory = app.config["GOHOME_DIRECTORY"]
-        themes: list[str] = app.config["GOHOME_THEMES"]
         slug = normalize_name(path)
         item = directory.slug_map.get(slug)
 
@@ -168,8 +159,6 @@ def register_routes(app: Flask) -> None:
             return redirect(_append_query(item.url, request.query_string), code=302)
 
         # CategoryEntry — render the category page
-        bundled_themes: frozenset[str] = app.config["GOHOME_BUNDLED_THEMES"]
-        active_theme, active_mode = _read_preferences(app_config, themes)
 
         return render_template(
             "base.html",
@@ -178,54 +167,6 @@ def register_routes(app: Flask) -> None:
             page_description=item.description,
             items=item.entries,
             breadcrumbs=[("Home", "/"), (item.name, None)],
-            themes=themes,
-            active_theme=active_theme,
-            active_mode=active_mode,
+            palettes=PALETTES,
             default_palette=app_config.default_palette,
-            bundled_themes=bundled_themes,
-        )
-
-    def _read_preferences(app_config: AppConfig, themes: list[str]) -> tuple[str, str]:
-        """Read theme and mode preferences from cookies.
-
-        Falls back to the ``default`` theme if the cookie references a
-        removed theme.  Returns an empty mode string when no cookie is
-        set (letting the browser's ``prefers-color-scheme`` decide).
-
-        Args:
-            app_config: Application configuration.
-            themes: Available theme names.
-
-        Returns:
-            A ``(active_theme, active_mode)`` tuple.
-        """
-        cookie_theme = request.cookies.get("gohome_theme", "")
-        cookie_mode = request.cookies.get("gohome_mode", "")
-
-        active_theme = resolve_theme(
-            cookie_theme if cookie_theme else "default",
-            themes,
-            "default",
-        )
-        active_mode = cookie_mode if cookie_mode in ("light", "dark") else ""
-
-        return active_theme, active_mode
-
-    @app.route("/themes/<theme_name>.css")
-    def serve_theme_css(theme_name: str) -> Response:
-        """Serve a custom theme CSS file from the config directory.
-
-        Args:
-            theme_name: The theme name (without ``.css`` extension).
-
-        Returns:
-            The CSS file contents with ``text/css`` content type.
-        """
-        app_config: AppConfig = app.config["GOHOME_APP_CONFIG"]
-        css_path = Path(app_config.config_dir) / "themes" / f"{theme_name}.css"
-        if not css_path.is_file():
-            abort(404)
-        return Response(
-            css_path.read_text(encoding="utf-8"),
-            mimetype="text/css",
         )

@@ -6,6 +6,7 @@ import importlib.metadata
 from typing import TYPE_CHECKING
 
 from gohome import create_app
+from gohome.design import PALETTES
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -101,32 +102,39 @@ class TestRootTemplate:
         html = client.get("/").get_data(as_text=True)
         assert "viewport" in html
 
-    def test_theme_select_in_footer(self, client: FlaskClient) -> None:
-        """The footer contains a theme select dropdown."""
+    def test_footer_has_a_picker_button_for_each_palette_and_mode(
+        self, client: FlaskClient
+    ) -> None:
+        """The footer's picker offers every palette the standard ships."""
         html = client.get("/").get_data(as_text=True)
-        assert 'id="theme-select"' in html
+        footer = html[html.index("<footer") :]
+        assert "data-picker" in footer
+        for palette in PALETTES:
+            assert f'data-palette="{palette}"' in footer
+            assert f'data-testid="picker-palette-{palette}"' in footer
+        for mode in ("system", "dark", "light"):
+            assert f'data-testid="picker-mode-{mode}"' in footer
 
-    def test_mode_select_in_footer(self, client: FlaskClient) -> None:
-        """The footer contains a mode select dropdown."""
+    def test_html_carries_the_configured_default_palette(
+        self, client: FlaskClient
+    ) -> None:
+        """The server writes the default palette on <html> for picker-head.js."""
         html = client.get("/").get_data(as_text=True)
-        assert 'id="mode-select"' in html
+        assert '<html lang="en" data-palette="classy">' in html
 
-    def test_default_theme_selected(self, client: FlaskClient) -> None:
-        """The default theme is pre-selected in the dropdown."""
+    def test_the_standard_loads_before_and_after_the_page(
+        self, client: FlaskClient
+    ) -> None:
+        """picker-head.js comes before the stylesheets; picker.js is deferred."""
         html = client.get("/").get_data(as_text=True)
-        assert 'value="default" selected' in html
-
-    def test_retro_theme_options_present(self, client: FlaskClient) -> None:
-        """All three retro themes appear as options in the dropdown."""
-        html = client.get("/").get_data(as_text=True)
-        assert 'value="retro-green"' in html
-        assert 'value="retro-amber"' in html
-        assert 'value="retro-ansi"' in html
-
-    def test_bundled_theme_served_from_static(self, client: FlaskClient) -> None:
-        """Bundled themes are linked from the static endpoint, not /themes/."""
-        html = client.get("/").get_data(as_text=True)
-        assert "/static/default.css" in html
+        order = [
+            html.index("design/js/picker-head.js"),
+            html.index("design/css/tokens.css"),
+            html.index("design/css/pico-theme.css"),
+            html.index("design/css/components.css"),
+        ]
+        assert order == sorted(order)
+        assert 'design/js/picker.js" defer' in html
 
 
 class TestCategoryTemplate:

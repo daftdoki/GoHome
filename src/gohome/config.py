@@ -108,7 +108,7 @@ def load_app_config(config_dir: str) -> AppConfig:
 
     # The default palette must be one the design standard ships
     if "default_palette" in kwargs:
-        palette = str(kwargs["default_palette"])
+        palette = str(kwargs["default_palette"]).lower()
         if palette not in PALETTES:
             logger.warning(
                 "Unknown default_palette %r; falling back to %s",
@@ -117,6 +117,17 @@ def load_app_config(config_dir: str) -> AppConfig:
             )
             palette = FALLBACK_PALETTE
         kwargs["default_palette"] = palette
+
+    # Settings from before the design standard: say they do nothing now
+    if os.environ.get("GOHOME_DEFAULT_THEME") is not None:
+        logger.warning(
+            "GOHOME_DEFAULT_THEME is no longer read; use GOHOME_DEFAULT_PALETTE"
+        )
+    if (Path(config_dir) / "themes").is_dir():
+        logger.warning(
+            "Custom themes in themes/ are no longer loaded; GoHome uses the "
+            "design standard's palettes"
+        )
 
     return AppConfig(config_dir=str(Path(config_dir).resolve()), **kwargs)
 

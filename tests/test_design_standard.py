@@ -8,6 +8,8 @@ from typing import TYPE_CHECKING
 
 import pytest
 
+from gohome.design import FALLBACK_PALETTE, PALETTES
+
 if TYPE_CHECKING:
     from flask.testing import FlaskClient
 
@@ -49,3 +51,7 @@ def test_the_standard_is_served_under_static_design(
     response = client.get(f"/static/design/{path}")
     assert response.status_code == 200
     assert response.get_data(as_text=True).startswith("/* design-standards ")
+
+
+def test_the_fallback_palette_is_one_the_standard_ships() -> None:
+    assert FALLBACK_PALETTE in PALETTES

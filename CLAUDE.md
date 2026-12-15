@@ -153,9 +153,10 @@ uv run python scripts/generate_screenshots.py
   warning.
 - **Unknown paths**: A single-segment path that matches nothing redirects
   (302) to `/?notfound=<urlencoded path>`; the root page shows a
-  `p.notfound[role=status]` notice. The root route shows the value
-  passed through `normalize_name` and capped at 100 characters, so a
-  crafted link can't put prose on the page. An empty slug shows no
+  `div.msg.notfound[role=status]` notice, the standard's warning message.
+  The root route shows the value passed through `normalize_name` and
+  capped at 100 characters, so a crafted link can't put prose on the
+  page. An empty slug shows no
   notice. Multi-segment paths redirect to plain `/`. This
   replaces flash messages because the server has no session or secret key.
 - **Anchors**: The body anchor is `id="gohome-top"` so it cannot collide

@@ -18,6 +18,7 @@ import shutil
 import subprocess
 import sys
 import tarfile
+import tempfile
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).parent.parent
@@ -43,11 +44,14 @@ def main(argv: list[str]) -> int:
         capture_output=True,
     ).stdout
 
-    if DESIGN.exists():
-        shutil.rmtree(DESIGN)
-    DESIGN.mkdir(parents=True)
-    with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
-        tar.extractall(DESIGN, filter="data")
+    # Extract beside the old copy, then swap, so a failure leaves it intact.
+    with tempfile.TemporaryDirectory(dir=DESIGN.parent) as tmp:
+        staged = Path(tmp) / "design"
+        with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
+            tar.extractall(staged, filter="data")
+        if DESIGN.exists():
+            shutil.rmtree(DESIGN)
+        staged.rename(DESIGN)
 
     print(f"Copied design-standards {args.ref} into {DESIGN.relative_to(REPO_ROOT)}")
     return 0

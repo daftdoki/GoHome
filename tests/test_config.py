@@ -65,6 +65,31 @@ class TestLoadAppConfig:
         assert cfg.default_palette == "classy"
         assert "Unknown config key: 'default_theme'" in caplog.text
 
+    def test_palette_name_in_any_case(self, tmp_path: Path) -> None:
+        """default_palette matches regardless of case, like log_level."""
+        _write_yaml(tmp_path, "config.yml", 'default_palette: "Synthwave"\n')
+        assert load_app_config(str(tmp_path)).default_palette == "synthwave"
+
+    def test_old_theme_env_var_warns(
+        self,
+        tmp_path: Path,
+        caplog: pytest.LogCaptureFixture,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        """GOHOME_DEFAULT_THEME no longer does anything, and says so."""
+        monkeypatch.setenv("GOHOME_DEFAULT_THEME", "retro-green")
+        load_app_config(str(tmp_path))
+        assert "GOHOME_DEFAULT_THEME" in caplog.text
+        assert "GOHOME_DEFAULT_PALETTE" in caplog.text
+
+    def test_custom_themes_folder_warns(
+        self, tmp_path: Path, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        """A themes/ folder from an older GoHome is reported, not loaded."""
+        (tmp_path / "themes").mkdir()
+        load_app_config(str(tmp_path))
+        assert "themes/" in caplog.text
+
     def test_malformed_yaml_exits(self, tmp_path: Path) -> None:
         """Unparseable YAML causes sys.exit(1)."""
         (tmp_path / "config.yml").write_text(":\n  - :\n  bad: [", encoding="utf-8")

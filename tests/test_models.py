@@ -106,5 +106,5 @@ class TestAppConfig:
         assert cfg.host == "0.0.0.0"
         assert cfg.port == 8080
         assert cfg.log_level == "info"
-        assert cfg.default_theme == "default"
+        assert cfg.default_palette == "classy"
         assert cfg.config_dir == "."

@@ -520,7 +520,7 @@ site_title: "GoHome"       # Browser tab and header title
 host: "0.0.0.0"            # Bind address
 port: 8080                  # Bind port
 log_level: "info"           # debug, info, warning, error
-default_theme: "default"    # Theme for first-time visitors
+default_palette: "classy"   # classy, backdraft, synthwave or acid
 ```
 
 At `info`, GoHome logs one line per request with the method, path,
@@ -561,7 +561,7 @@ env vars > config.yml > built-in defaults):
 | `GOHOME_HOST` | `host` | `0.0.0.0` |
 | `GOHOME_PORT` | `port` | `8080` |
 | `GOHOME_LOG_LEVEL` | `log_level` | `info` |
-| `GOHOME_DEFAULT_THEME` | `default_theme` | `default` |
+| `GOHOME_DEFAULT_PALETTE` | `default_palette` | `classy` |
 
 ## Troubleshooting
 

@@ -47,6 +47,24 @@ class TestLoadAppConfig:
         assert cfg.site_title == "GoHome"
         assert "Unknown config key" in caplog.text
 
+    def test_unknown_palette_warns_and_falls_back_to_classy(
+        self, tmp_path: Path, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        """A default_palette the standard does not ship becomes classy."""
+        _write_yaml(tmp_path, "config.yml", 'default_palette: "nord"\n')
+        cfg = load_app_config(str(tmp_path))
+        assert cfg.default_palette == "classy"
+        assert "nord" in caplog.text
+
+    def test_old_default_theme_key_warns_and_starts(
+        self, tmp_path: Path, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        """A config from before the design standard still loads."""
+        _write_yaml(tmp_path, "config.yml", 'default_theme: "retro-green"\n')
+        cfg = load_app_config(str(tmp_path))
+        assert cfg.default_palette == "classy"
+        assert "Unknown config key: 'default_theme'" in caplog.text
+
     def test_malformed_yaml_exits(self, tmp_path: Path) -> None:
         """Unparseable YAML causes sys.exit(1)."""
         (tmp_path / "config.yml").write_text(":\n  - :\n  bad: [", encoding="utf-8")

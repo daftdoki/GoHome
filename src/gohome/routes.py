@@ -130,7 +130,7 @@ def register_routes(app: Flask) -> None:
             themes=themes,
             active_theme=active_theme,
             active_mode=active_mode,
-            default_theme=app_config.default_theme,
+            default_palette=app_config.default_palette,
             bundled_themes=bundled_themes,
         )
 
@@ -181,15 +181,15 @@ def register_routes(app: Flask) -> None:
             themes=themes,
             active_theme=active_theme,
             active_mode=active_mode,
-            default_theme=app_config.default_theme,
+            default_palette=app_config.default_palette,
             bundled_themes=bundled_themes,
         )
 
     def _read_preferences(app_config: AppConfig, themes: list[str]) -> tuple[str, str]:
         """Read theme and mode preferences from cookies.
 
-        Falls back to the admin's default theme if the cookie references
-        a removed theme.  Returns an empty mode string when no cookie is
+        Falls back to the ``default`` theme if the cookie references a
+        removed theme.  Returns an empty mode string when no cookie is
         set (letting the browser's ``prefers-color-scheme`` decide).
 
         Args:
@@ -203,9 +203,9 @@ def register_routes(app: Flask) -> None:
         cookie_mode = request.cookies.get("gohome_mode", "")
 
         active_theme = resolve_theme(
-            cookie_theme if cookie_theme else app_config.default_theme,
+            cookie_theme if cookie_theme else "default",
             themes,
-            app_config.default_theme,
+            "default",
         )
         active_mode = cookie_mode if cookie_mode in ("light", "dark") else ""
 

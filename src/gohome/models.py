@@ -81,7 +81,8 @@ class AppConfig:
         host: The address the server listens on.
         port: The port the server listens on.
         log_level: Python logging level name.
-        default_theme: The theme used when no user preference is set.
+        default_palette: The design standard's palette shown until the
+            user picks one.
         config_dir: Absolute path to the configuration directory.
     """
 
@@ -89,5 +90,5 @@ class AppConfig:
     host: str = "0.0.0.0"
     port: int = 8080
     log_level: str = "info"
-    default_theme: str = "default"
+    default_palette: str = "classy"
     config_dir: str = "."
